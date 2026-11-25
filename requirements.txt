@@ -1,0 +1,12 @@
+# Oldest versions on which the whole repository has been run (with Python 3.9.18). It has also been run
+# with Python 3.12.1, numpy 2.5.5, scipy 1.18.1, sympy 1.14.0, mpmath 1.3.0, matplotlib 3.11.2 and
+# numba 0.68.1. Older versions may work but have not been tested.
+numpy>=1.26
+scipy>=1.11
+sympy>=1.12
+mpmath>=1.3
+matplotlib>=3.8
+# numba is optional in general (without it the integrator of the master equations falls back to SciPy),
+# but needed in practice for the unlocked runs of Table 1 and Fig. 5 (figures/), for
+# validation/validate_dynamics.py and for orbit-flip-instability/.
+numba>=0.58

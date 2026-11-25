@@ -1,0 +1,117 @@
+% Fig. 1 of the paper (fig:frames): geometry and instantaneous reference frames.
+% BH-aligned frame xyz (spin S along z, L_* in the xz plane) and orbit-aligned frame x'y'z'
+% (L_* along z'), sharing y = y' and rotated with respect to each other by the obliquity beta.
+% Drawing coordinates are the orbit frame (x',y',z'): the orbital plane is horizontal, L_* vertical.
+% Build: pdflatex frames.tex  ->  frames.pdf   (standalone TikZ, needs tikz-3dplot)
+\documentclass[border=2mm,11pt]{standalone}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tikz}
+\usepackage{tikz-3dplot}
+\usetikzlibrary{arrows.meta,calc}
+\renewcommand{\vec}[1]{\boldsymbol{\mathbf{#1}}}   % as in the paper
+
+% ---------- palette ----------
+\definecolor{spinRed}{HTML}{B31B1B}
+\definecolor{orbBlue}{HTML}{0068AC}
+\definecolor{angOrange}{rgb}{0.880722, 0.611041, 0.142051}   % Mathematica2
+\definecolor{angPurple}{rgb}{0.528488, 0.470624, 0.701351}   % Mathematica5
+
+% ---------- view ----------
+\pgfmathsetmacro{\THV}{60}      % tdplot polar view angle (elevation = 90 - THV)
+\pgfmathsetmacro{\PHV}{-50}     % tdplot azimuthal view angle
+\tdplotsetmaincoords{\THV}{\PHV}
+
+% ---------- geometry parameters ----------
+\pgfmathsetmacro{\B}{32}        % obliquity beta [deg]
+\pgfmathsetmacro{\A}{2.4}       % semi-major axis (drawing units)
+\pgfmathsetmacro{\E}{0.35}      % eccentricity
+\pgfmathsetmacro{\PP}{40}       % in-plane angle of periapsis from x' towards y' [deg] (= far side of the view)
+\pgfmathsetmacro{\TC}{220}      % ellipse parameter of the companion [deg]
+\pgfmathsetmacro{\Lax}{2.7}     % axis length
+\pgfmathsetmacro{\Lneg}{1.5}    % length of the faded axis continuations behind the BH
+\pgfmathsetmacro{\Lvec}{1.9}    % length of the S and L_* arrows
+\pgfmathsetmacro{\PHI}{50}      % azimuth varphi of x' from the reference direction [deg]
+\pgfmathsetmacro{\Lref}{2.6}    % length of the reference direction
+\pgfmathsetmacro{\Rb}{1.3}      % radius of the beta arc (z to z')
+\pgfmathsetmacro{\Rbb}{1.0}     % radius of the beta arc (x to x')
+\pgfmathsetmacro{\Rp}{1.2}      % radius of the varphi arc
+
+\tikzset{declare function={
+  % ellipse with the BH at a focus (in the orbital plane z'=0), parameter t
+  ex(\t) = -\A*\E*cos(\PP) + \A*cos(\t)*cos(\PP) - \A*sqrt(1-\E*\E)*sin(\t)*sin(\PP);
+  ey(\t) = -\A*\E*sin(\PP) + \A*cos(\t)*sin(\PP) + \A*sqrt(1-\E*\E)*sin(\t)*cos(\PP);
+  % component along the unit vector pointing to the viewer (tdplot main-coords projection)
+  dview(\x,\y,\z) = sin(\PHV)*sin(\THV)*\x - cos(\PHV)*sin(\THV)*\y + cos(\THV)*\z;
+  dell(\t) = dview(ex(\t),ey(\t),0);
+}}
+
+% \findfront{depthfn}{\enter}{\exit}: parameter range [enter,exit] (deg) where the curve faces the viewer
+\newcommand{\findfront}[3]{%
+  \pgfmathsetmacro{\dzero}{#1(0)}\xdef\dprev{\dzero}%
+  \foreach \t in {1,...,360}{%
+    \pgfmathsetmacro{\dcur}{#1(\t)}%
+    \ifdim\dprev pt<0pt \ifdim\dcur pt<0pt\else\xdef#2{\t}\fi\else\ifdim\dcur pt<0pt\xdef#3{\t}\fi\fi
+    \xdef\dprev{\dcur}%
+  }%
+  \ifnum#3<#2 \pgfmathtruncatemacro{\tmp}{#3+360}\xdef#3{\tmp}\fi
+}
+
+\begin{document}
+\findfront{dell}{\tEa}{\tEb}
+\begin{tikzpicture}[tdplot_main_coords, scale=1.3, >=Stealth, line cap=round, line join=round]
+
+% ---------- orbit (ellipse in the orbital plane, BH at a focus): far part faded, near part solid ----------
+\draw[orbBlue, thick, opacity=0.25] plot[domain=0:360, samples=120, variable=\t] ({ex(\t)},{ey(\t)},{0});
+\draw[orbBlue, thick] plot[domain=\tEa:\tEb, samples=90, variable=\t] ({ex(\t)},{ey(\t)},{0});
+
+% ---------- axes ----------
+% faded continuations on the other side of the BH
+\begin{scope}[dotted, thick, opacity=0.3]
+  \draw[orbBlue] (0,0,0) -- (-\Lneg,0,0);
+  \draw[orbBlue] (0,0,0) -- (0,0,-\Lneg);
+  \draw[black]   (0,0,0) -- (0,-\Lneg,0);
+  \draw[spinRed] (0,0,0) -- ({-\Lneg*cos(\B)},0,{-\Lneg*sin(\B)});
+  \draw[spinRed] (0,0,0) -- ({\Lneg*sin(\B)},0,{-\Lneg*cos(\B)});
+\end{scope}
+% orbit frame (blue): x' and z' (= L_*), plus the common y axis (black)
+\draw[orbBlue, dotted, thick] (0,0,0) -- (\Lax,0,0) node[anchor=west, inner sep=2pt] {\small $x'$};
+\draw[orbBlue, dotted, thick] (0,0,0) -- (0,0,\Lax) node[anchor=south, inner sep=2pt] {\small $z'$};
+\draw[black, dotted, thick] (0,0,0) -- (0,\Lax,0) node[anchor=east, inner sep=2pt] {\small $y=y'$};
+% BH frame (red): x = cosB x' + sinB z',  z = -sinB x' + cosB z'
+\draw[spinRed, dotted, thick] (0,0,0) -- ({\Lax*cos(\B)},0,{\Lax*sin(\B)}) node[anchor=south west, inner sep=2pt] {\small $x$};
+\draw[spinRed, dotted, thick] (0,0,0) -- ({-\Lax*sin(\B)},0,{\Lax*cos(\B)}) node[anchor=south east, inner sep=2pt] {\small $z$};
+
+% ---------- spin and orbital angular momentum ----------
+\draw[spinRed, very thick, ->] (0,0,0) -- ({-\Lvec*sin(\B)},0,{\Lvec*cos(\B)});
+\draw[orbBlue, very thick, ->] (0,0,0) -- (0,0,\Lvec);
+
+% ---------- obliquity beta: from z to z' and from x to x' (rotation about y) ----------
+\draw[angOrange, thick, ->] plot[domain=\B:0, samples=20, variable=\t] ({-\Rb*sin(\t)},{0},{\Rb*cos(\t)});
+\draw[angOrange, thick, ->] plot[domain=\B:0, samples=20, variable=\t] ({\Rbb*cos(\t)},{0},{\Rbb*sin(\t)});
+
+% ---------- azimuth varphi: reference direction (unnamed) in the orbital plane, arc to x' ----------
+%\draw[black!60, dashed, thin] (0,0,0) -- ({\Lref*cos(-\PHI)},{\Lref*sin(-\PHI)},0);
+%\draw[angPurple, thick, ->] plot[domain=-\PHI:0, samples=30, variable=\t] ({\Rp*cos(\t)},{\Rp*sin(\t)},0);
+
+% ---------- companion ----------
+\draw[orbBlue, dashed, thick] (0,0,0) -- ({ex(\TC)},{ey(\TC)},0);
+\filldraw[black] ({ex(\TC)},{ey(\TC)},0) circle (2pt);
+
+% ---------- black hole ----------
+\filldraw[black] (0,0,0) circle (3.5pt);
+
+% ---------- labels placed in screen coordinates (BH at the origin, units before the picture scale) ----------
+\begin{scope}[tdplot_screen_coords]
+  \node[spinRed]  at (-0.86,0.91) {\small $\vec S$};
+  \node[orbBlue]  at (0.36,1.58)  {\small $\vec L_*$};
+  \node[angOrange] at (-0.28,1.15) {\small $\beta$};
+  \node[angOrange] at (0.91,0.85)  {\small $\beta$};
+  %\node[angPurple] at (1.31,0.31)  {\small $\varphi$};
+  \node[orbBlue] at (1.30,-0.76) {\small $\vec R_*$};
+  \node[anchor=north west, inner sep=2pt] at (1.50,-1.42) {\small $M_*$};
+  \node at (-0.52,-0.04) {\small $M$};
+  \node[orbBlue, anchor=north east, inner sep=1pt] at (-1.55,-1.30) {\footnotesize orbital plane};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

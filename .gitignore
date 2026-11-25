@@ -1,0 +1,29 @@
+# Generated figures, data and run caches
+figures/output/
+validation/output/
+orbit-flip-instability/output/
+symbolic/output/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+.pytest_cache/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# OS
+.DS_Store
+
+# Fig. 1 built from its TikZ source
+figures/fig1_frames/frames.pdf
