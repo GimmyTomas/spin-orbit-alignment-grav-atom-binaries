@@ -31,9 +31,7 @@ The two differ only in the lower-right corner of the bottom-left panel
 (``X_0 >~ 0.084``, ``cos(beta_0) <~ -0.645``): there the only branch with
 ``X_f > 0`` is ``J - L_*`` (alignment after an orbit flip) and the labelled
 ``X_f = 0.04`` contour is that of the alignment branch.  The published figure
-colours this corner green, i.e. as ``mprime0`` does; with the default
-colouring it is blue, and everything else is as in the published figure.  The
-script records the difference as a ``[NOTE]``.
+colours by branch, so this corner is blue; ``mprime0`` would draw it green.
 
 Spectrum (``--spectrum``): ``detweiler`` (default: eqn:threshold and
 eqn:Gamma_nlm; it reproduces every line of the published figure to about one
@@ -56,9 +54,8 @@ Gates (``checklib.verify.Checker``, exit code 0 iff all pass):
     eqn:unlocked-exhausted-endpoint, area theorem, dense scan in ``S_f``)
     gives opposite answers, one pixel on either side;
   * landmarks read off the published figure (600-dpi render) within the
-    read-off accuracy, and the colours at a few probe points (published
-    colours, except the alignment colour in the corner discussed above when
-    colouring by branch).
+    read-off accuracy, and the colours of the published figure at a few probe
+    points (including the corner discussed above).
 
 Run:  python figures/fig3_final_state_unlocked.py [--fast] [--out DIR] [--color-by branch|mprime0]
                                                   [--spectrum detweiler|leaver] [--growing any|initial]
@@ -153,19 +150,17 @@ LANDMARKS = [
     ("dashed", 3, "col", 0.07, None, 0.7721), ("dashed", 3, "col", 0.098, None, 0.6798),
     ("Xf", 3, "col", 0.098, 0.06, 0.7198), ("Xf", 3, "col", 0.098, 0.08, 0.8661),
 ]
-#: colours at probe points (panel, X_0, cos b_0, outcome): those of the published
-#: figure, except in the corner of the bottom-left panel (X_0 >~ 0.084,
-#: cos b_0 <~ -0.645), where the J - L_* (alignment) branch is realised and the
-#: colouring by branch is blue; the published figure is green there
-#: (PUBLISHED_CORNER, reproduced by --color-by mprime0).
+#: colours of the published figure at probe points (panel, X_0, cos b_0, outcome).
+#: In the corner of the bottom-left panel (X_0 >~ 0.084, cos b_0 <~ -0.645) the
+#: J - L_* (alignment) branch is realised from a retrograde start: blue.
 PROBES = [
     (0, 0.07, 0.5, ALIGN), (0, 0.07, -0.5, ANTI), (0, 0.01, 0.0 + 0.1, EXHAUST), (0, 0.0445, 0.01, UNDETERMINED),
     (1, 0.03, 0.2, UNDETERMINED), (1, 0.04, -0.9, ANTI), (1, 0.08, -0.5, EXHAUST),
     (2, 0.035, 0.3, UNDETERMINED), (2, 0.08, -0.4, UNDETERMINED), (2, 0.096, -0.95, ALIGN), (2, 0.09, 0.4, ALIGN),
     (3, 0.08, 0.6, UNDETERMINED), (3, 0.09, 0.9, ALIGN), (3, 0.05, -0.5, EXHAUST),
 ]
-#: what the published figure shows at the corner probe(s) (green: anti-alignment)
-PUBLISHED_CORNER = {(2, 0.096, -0.95): ANTI}
+#: what --color-by mprime0 draws instead at the corner probe(s) (green, the colour of m'_0 = -1)
+MPRIME0_CORNER = {(2, 0.096, -0.95): ANTI}
 
 
 def make_spectrum(name):
@@ -393,7 +388,7 @@ def main(argv=None):
     ap.add_argument("--fast", action="store_true", help="coarse grid (smoke run)")
     ap.add_argument("--color-by", choices=["branch", "mprime0"], default="branch",
                     help="colour of the excluded-exhaustion regions: by the realised branch of eqn:branches "
-                         "(default) or by the sign of cos(beta_0) (as the published figure)")
+                         "(default, as in the published figure) or by the sign of cos(beta_0), i.e. of m'_0")
     ap.add_argument("--spectrum", choices=["detweiler", "leaver"], default="detweiler")
     ap.add_argument("--growing", choices=["any", "initial"], default="any",
                     help="exclusion requires a growing state among all m' (default) or the initial m'_0 only")
@@ -426,7 +421,7 @@ def main(argv=None):
     doc["S0_over_L"] = "S_0/L_* of panels 0..3"
     arrays["color_by"] = np.array(args.color_by)
     doc["color_by"] = ("colouring of the outcome codes: 'branch' (alignment for the J - L_* branch, anti-alignment "
-                       "for L_* - J) or 'mprime0' (by the sign of cos b_0, as in the published figure)")
+                       "for L_* - J; as in the published figure) or 'mprime0' (by the sign of cos b_0)")
     for k in range(4):
         for sgn, tag in ((+1, "up"), (-1, "dn")):
             h = data[k][sgn]
@@ -561,22 +556,20 @@ def main(argv=None):
                          % (worst["Detweiler"], worst["Leaver"]))
     except Exception as exc:  # pragma: no cover
         ck.note("spectrum discrimination skipped", f"Leaver table unavailable: {exc}")
-    # (5) colours at probe points: published colours (Detweiler, any growing m'), except in the
-    #     bottom-left corner when colouring by branch (see PROBES)
+    # (5) colours at probe points: published colours (Detweiler, any growing m'); with --color-by mprime0
+    #     the bottom-left corner is drawn in the colour of the initial state instead (see PROBES)
     names = {ALIGN: "blue", ANTI: "green", EXHAUST: "orange", UNDETERMINED: "gray"}
-    for ip, x, c, want in PROBES:
+    for ip, x, c, pub in PROBES:
         p = PANELS[ip]
-        pub = PUBLISHED_CORNER.get((ip, x, c), want)
-        if args.color_by == "mprime0":
-            want = pub
+        want = MPRIME0_CORNER.get((ip, x, c), pub) if args.color_by == "mprime0" else pub
         r = unlocked_final_state(p["alpha0"], np.array([x]), np.array([c]), S0_over_L=p["SoL"], n=N_, l=L_,
                                  spectrum=pub_spec[ip], color_by=args.color_by, growing="any")
         got = int(r.outcome[0])
         what = f"published colour {names[want]}" if want == pub else \
-            f"colour {names[want]} (alignment branch; the published figure is {names[pub]} here)"
+            f"colour {names[want]} (sign of cos b_0; the published figure, coloured by branch, is {names[pub]} here)"
         ck.true(f"probe {['TL', 'TR', 'BL', 'BR'][ip]} (X0={x:g}, cosb0={c:g}): {what}",
                 got == want, kind="NUM ", note=f"ours: {names[got]}")
-    # (6) the bottom-left corner: the colouring by branch and the published colouring
+    # (6) the bottom-left corner: alignment reached from a retrograde start
     p = PANELS[2]
     Xc, Cc = np.array([0.096, 0.09, 0.099]), np.array([-0.95, -0.99, -0.85])
     rb = unlocked_final_state(p["alpha0"], Xc, Cc, S0_over_L=p["SoL"], n=N_, l=L_, color_by="branch")
@@ -592,7 +585,7 @@ def main(argv=None):
                                                           -0.995 + 0 * np.linspace(0, 1, 4001))[0] - 0.04)
     ck.num("BL corner: the labelled contour '0.04' is X_f = 0.04 of the J - L_* branch "
            "(read-off X0 at cosb0=-0.995)", z_al[0] if len(z_al) else np.nan, 0.08546, atol=TOL_X0, rtol=0)
-    ck.true("BL corner: color_by='branch' gives alignment (blue), color_by='mprime0' anti-alignment (green)",
+    ck.true("BL corner: color_by='branch' gives alignment (blue, as published), color_by='mprime0' anti-alignment (green)",
             bool(np.all(rb.outcome == ALIGN) and np.all(rm.outcome == ANTI)), kind="NUM ")
     diff = {}
     Xc_, Cc_ = np.meshgrid(np.linspace(0.0, 0.1, 81), np.r_[np.linspace(-1, -0.0125, 40), np.linspace(0.0125, 1, 40)])
@@ -606,18 +599,15 @@ def main(argv=None):
     Xf_, Cf_ = np.meshgrid(np.linspace(0.0, 0.1, 401), np.linspace(-1.0, -0.0025, 400))
     rbf = unlocked_final_state(p["alpha0"], Xf_, Cf_, S0_over_L=p["SoL"], n=N_, l=L_, color_by="branch")
     corner = rbf.outcome == ALIGN
-    ck.true("BL corner: on the lower half (cos b_0 < 0) the alignment branch is realised only in one corner "
-            "region, X_0 >~ 0.084 and cos b_0 <~ -0.645",
-            bool(np.any(corner)) and Xf_[corner].min() > 0.083 and Cf_[corner].max() < -0.64, kind="NUM ",
-            note="X_0 in [%.4f, 0.1], cos b_0 in [-1, %.4f], %.1f%% of the half panel"
-                 % (Xf_[corner].min(), Cf_[corner].max(), 100 * corner.mean()))
     xfc = rbf.X_f[corner]
-    ck.note("published Fig. 3, bottom-left panel (alpha_0 = 0.1, S_0/L_* = 2): the corner "
-            f"X_0 >= {Xf_[corner].min():.3f}, cos b_0 <= {Cf_[corner].max():.3f} is drawn green (anti-alignment)",
-            f"there exhaustion is excluded and the only branch of eqn:branches with X_f > 0 is J - L_* "
-            f"(X_f = {np.nanmin(xfc):.3f}-{np.nanmax(xfc):.3f}; the labelled contour 0.04 is X_f of this branch), "
-            "i.e. the system aligns after an orbit flip: the colouring by branch (default) draws it blue; "
-            "--color-by mprime0 colours by the sign of cos(beta_0) and reproduces the published figure")
+    ck.true("BL corner (blue in the published figure): on the lower half (cos b_0 < 0) the alignment branch is "
+            "realised only in one corner region, X_0 >~ 0.084 and cos b_0 <~ -0.645, where the system aligns after an "
+            "orbit flip",
+            bool(np.any(corner)) and Xf_[corner].min() > 0.083 and Cf_[corner].max() < -0.64
+            and bool(np.nanmin(xfc) > 0), kind="NUM ",
+            note="X_0 in [%.4f, 0.1], cos b_0 in [-1, %.4f], %.1f%% of the half panel; X_f = %.3f-%.3f on the J - L_* "
+                 "branch (the labelled contour 0.04)"
+                 % (Xf_[corner].min(), Cf_[corner].max(), 100 * corner.mean(), np.nanmin(xfc), np.nanmax(xfc)))
     print(f"[{NAME}] wrote {paths[0]}, {paths[1]}, {npz}  (figure {t_fig:.1f} s, total {time.time() - t0:.1f} s)")
     return ck.summary()
 

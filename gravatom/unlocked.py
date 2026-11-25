@@ -534,7 +534,7 @@ def unlocked_final_state(alpha0, X0, cosb0, L=None, S0_over_L=None, atilde0=None
        ``J - L_*`` branch, i.e. aligns after the orbit flips: for the panels of
        Fig. 3 this happens only for ``alpha_0 = 0.1``, ``S_0/L_* = 2``,
        ``X_0 >~ 0.084``, ``cos(beta_0) <~ -0.645``, which the published figure
-       colours as anti-alignment (``"mprime0"``).
+       colours as alignment (``"branch"``).
     4. Otherwise UNDETERMINED (gray).
 
     Returns a SimpleNamespace with ``outcome``, ``X_f`` (of the realised or

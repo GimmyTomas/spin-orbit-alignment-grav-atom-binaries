@@ -67,7 +67,7 @@ Further results:
     python orbit-flip-instability/linear_stability.py        # demonstration (2 s)
     python symbolic/check_orbit_flip.py                      # 124 tagged checks (20 s; exit 0 iff all pass)
     python orbit-flip-instability/growth_rate_check.py       # parts A-E: 4 min on a fresh clone, which integrates
-                                                             # the two runs of part E (5.7e7 and 1.7e7 steps);
+                                                             # the two runs of part E (5.4e7 and 1.7e7 steps);
                                                              # 30 s with the runs cached in output/
     python orbit-flip-instability/growth_rate_check.py --fast          # reduced scan, no paper runs (10 s)
     python orbit-flip-instability/growth_rate_check.py --parts AE      # selected parts
@@ -131,15 +131,15 @@ nutation over 0.3 `T_abs`): the leading-order rate at obliquity β is off by −
 (cos β₀ = −0.6) and −18 %, −3.6 %, −0.8 % (cos β₀ = −0.9) for `T_tidal/T_lt` = 0.2, 0.05, 0.0125:
 the remainder vanishes linearly in `T_tidal/T_lt`.
 
-**E. The paper's orbit-flip runs** (Table 1 of the paper: alpha₀ = 0.08, integrated with the
-`(q, a/M₀) = (0.0017, 459)` printed in the table, i.e. the `printed` convention of
-[`figures/`](../figures/README.md); Leaver spectrum, initial state `|2 1, m' = −1>`; 5.7e7 and 1.7e7 steps,
-`|ΔJ|/J` ≤ 1.1e-6):
+**E. The paper's orbit-flip runs** (Table 1 of the paper: alpha₀ = 0.08, on the orbit shared by the
+unlocked runs, `(q, a/M₀) = (0.001735, 459.66)`, which the table rounds to `(0.0017, 460)`: the default
+`paper` convention of [`figures/`](../figures/README.md); Leaver spectrum, initial state `|2 1, m' = −1>`;
+5.4e7 and 1.7e7 steps, `|ΔJ|/J` ≤ 1.1e-6):
 
 | run | X₀ | cos β₀ | S_c/L_* | nutation amplitude [rad] | e-folds measured | ∫dt/T_flip | difference | local rate × T_flip near β = π | local rate / Re p_nut | flip at |
 |---|---|---|---|---|---|---|---|---|---|---|
-| orbit flip #1 | 0.01 | −0.9 | 3.38 → 3.17 | 3.3e-4 → 0.14 (t ≤ 13.1 T_abs,0) | 6.054 | 6.042 | −0.20 % | 1.001–1.003 | 0.998–1.000 | 16.2 T_abs,0 |
-| orbit flip #2 | 0.006 | −0.6 | 2.04 → 1.65 | 1.4e-3 → 0.10 (t ≤ 3.0 T_abs,0) | 4.282 | 4.248 | −0.79 % | 1.011 | 0.999–1.000 | 3.8 T_abs,0 |
+| orbit flip #1 | 0.01 | −0.9 | 3.31 → 3.09 | 3.5e-4 → 0.18 (t ≤ 13.1 T_abs,0) | 6.243 | 6.230 | −0.21 % | 1.001–1.003 | 0.999–1.000 | 15.5 T_abs,0 |
+| orbit flip #2 | 0.006 | −0.6 | 2.00 → 1.61 | 1.5e-3 → 0.13 (t ≤ 3.0 T_abs,0) | 4.473 | 4.444 | −0.66 % | 1.012–1.013 | 0.999–1.000 | 3.5 T_abs,0 |
 
 `T_flip` is evaluated with the instantaneous `S_c` and with `T_abs = 1/|Gamma_b1|` on the threshold
 at the instantaneous alpha. The nutation is seeded by the initial condition (the pure orbit-aligned

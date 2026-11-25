@@ -410,12 +410,12 @@ SYM("rigid precession: 2 [cos(beta)/T_lt - Omega'_z'] = (2/(T_lt Lam)) [L_* (1 -
     "Lam = L_* + s: the splitting vanishes at cos(beta) = (s/S)(1 + s/L_*)/(1 - gamma_dS S T_lt), not at beta = pi/2",
     is0(sp.together(split - 2 / (Tlt * Lam) * (Ls_ * (1 - gd * Sb * Tlt) * c - Lam * sc_ / Sb))))
 cos_star = lambda S_, L_, s_, g_: (s_ / S_) * (1 + s_ / L_) / (1 - g_)
-# the unlocked runs of Table 1: alpha_0 = 0.08, q = 0.0017, a = 459 M_0, |21m'_0> with m'_0 = sgn(cos beta_0), BH on
+# the unlocked runs of Table 1: alpha_0 = 0.08, q = 0.0017, a = 460 M_0 (as printed), |21m'_0> with m'_0 = sgn(cos beta_0), BH on
 # the threshold, Leaver spectrum (gravatom.leaver.LeaverTable); geodetic rate of eqn:geodetic
 from gravatom import timescales as ts_
 from gravatom.leaver import LeaverTable
 tab = LeaverTable.load()
-a5, q5, aorb = 0.08, 0.0017, 459.0
+a5, q5, aorb = 0.08, 0.0017, 460.0
 S5 = tab.threshold(2, 1, 1, a5)
 gST = float(ts_.gamma_dS(q5, aorb)) * S5 / tab.dE(2, 1, 1, 0, a5, S5)
 runs5 = {"alignment": (0.0128, 0.75), "exhaustion": (0.0018, -0.9), "flip #1": (0.01, -0.9), "flip #2": (0.006, -0.6)}
@@ -424,10 +424,11 @@ for nm, (X5, cb5) in runs5.items():
     s5 = (1 if cb5 >= 0 else -1) * X5 / a5
     cst[nm] = cos_star(S5, float(ts_.L_star(q5, aorb, 1 + X5)), s5, gST)
 inrange = [nm for nm, v in cst.items() if abs(v) <= 1]
-NUM("unlocked runs of Table 1 (alpha_0 = 0.08, q = 0.0017, a = 459 M_0, Leaver): gamma_dS S T_lt = 0.92, and at "
+NUM("unlocked runs of Table 1 (alpha_0 = 0.08, q = 0.0017, a = 460 M_0, Leaver): gamma_dS S T_lt = 0.91, and at "
     "t = 0 the +-1' degeneracy lies inside [-1, 1] only for the exhaustion run (cos beta_0 = -0.9 -> cos beta_f ~ -0.28)",
-    abs(gST - 0.92) < 0.005 and inrange == ["exhaustion"] and -0.9 < cst["exhaustion"] < -0.28,
-    note="cos(beta) of the degeneracy: " + ", ".join(f"{k} {v:+.2f}" for k, v in cst.items()))
+    abs(gST - 0.914) < 0.005 and inrange == ["exhaustion"] and -0.9 < cst["exhaustion"] < -0.28,
+    note=f"gamma_dS S T_lt = {gST:.4f} (0.9158 with the unrounded orbit of the runs, q = 0.001735, a = 459.66 M_0); "
+         "cos(beta) of the degeneracy: " + ", ".join(f"{k} {v:+.2f}" for k, v in cst.items()))
 ck.note("Sec. 4.1 and its footnote: the splitting 2 m' cos(beta)/T_lt of |n l, +-m'> \"vanishes for "
         "cos(beta) = 0\"",
         "the diagonalisation omits the frame term -Omega'.L of eqn:master-cprime; with it (rigid precession, verified "

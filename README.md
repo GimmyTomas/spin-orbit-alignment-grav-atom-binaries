@@ -100,11 +100,10 @@ paper leaves a choice unstated, the code exposes it as an option (e.g. `--conven
 `python symbolic/run_all.py` lists the `[NOTE]`s of all the symbolic scripts, grouped by script, after its
 summary table; every figure and validation script repeats its own at the end of its output.
 
-Two defaults are worth knowing. `figures/table1_runs.py` recomputes Table 1 from the quantities stated in
-the paper with the numerically exact spectrum; where a recomputed entry differs from the printed one, both
-are reported, and `--convention printed` integrates the printed `(q, a)` instead. `figures/fig3_final_state_unlocked.py`
-colours each region by the branch of `eqn:branches` that is reached; `--color-by mprime0` gives the
-colouring of the published figure, which differs in one corner of one panel.
+One default is worth knowing. `figures/table1_runs.py` recomputes Table 1 from the definitions of the runs
+with the numerically exact spectrum, and reproduces every printed entry; the runs of Table 1 and Figs. 4-5
+are integrated with the unrounded `(q, a)` that these definitions give, and `--convention printed`
+integrates the rounded values of the table instead.
 
 ## Citation
 

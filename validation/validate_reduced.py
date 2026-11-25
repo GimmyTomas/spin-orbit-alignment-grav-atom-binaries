@@ -52,29 +52,21 @@ PRINTED = {
     "X0_max": {0.1: "0.078", 0.2: "0.107"},               # eq:X_0_max, caption of fig:final-state
     "C3": {"211": "2.6", "322": "12"},                    # below eqn:T_align-small, Sec. 3.6
     "T_align_explicit_yr": {"211": "2.6e-3", "322": "0.37"},   # eqn:T-align-explicit, Sec. 3.6
-    "Omegaz_Tlt_first": "0.0414",                         # eqn:Omegaz-Tlt-expanded, Sec. 3.6
+    "Omegaz_Tlt_first": "0.0417",                         # eqn:Omegaz-Tlt-expanded, Sec. 3.6
     "Omegaz_Tlt_second": "3.75e-4",                       # eqn:Omegaz-Tlt-expanded, Sec. 3.6
     "ratio_crossover": "0.035",                           # eqn:ratio-crossover-merger, Sec. 6
     "ratio_strong_min": "0.40",                           # eqn:ratio-strong-min, Sec. 6
     # Table 1 (tab:runs) and Sec. 5.1
-    "locked": {"alignment": dict(X0=0.08, cosb0=0.85, q="1.02", a="1144", final=("X_f", "0.024")),
-               "exhaustion": dict(X0=0.08, cosb0=0.65, q="1.02", a="1144", final=("cosbeta_f", "0.83")),
-               "anti-alignment": dict(X0=0.10, cosb0=-0.92, q="1.08", a="1176", final=("X_f", "0.063"))},
+    "locked": {"alignment": dict(X0=0.08, cosb0=0.85, q="1.01", a="1148", final=("X_f", "0.024")),
+               "exhaustion": dict(X0=0.08, cosb0=0.65, q="1.01", a="1148", final=("cosbeta_f", "0.83")),
+               "anti-alignment": dict(X0=0.10, cosb0=-0.92, q="1.08", a="1180", final=("X_f", "0.063"))},
     "B0": "0.04", "Tlt_over_Ttidal": "0.02",
     "unlocked": {"alignment": dict(X0=0.0128, cosb0=0.75, par="4.2", final="0.010"),
                  "exhaustion": dict(X0=0.0018, cosb0=-0.9, par="0.60", final=None),
                  "orbit flip #1": dict(X0=0.01, cosb0=-0.9, par="3.3", final="0.0029"),
                  "orbit flip #2": dict(X0=0.006, cosb0=-0.6, par="2.0", final=None)},
-    "unlocked_q": "0.0017", "unlocked_a": "459", "S0_over_L": "8.3",
+    "unlocked_q": "0.0017", "unlocked_a": "460", "S0_over_L": "8.3",
     "a_over_rc_locked": "46", "a_over_rc_unlocked": "3",
-}
-#: What the stated definitions give, rounded as in the paper, for the entries
-#: that are not reproduced to the printed digits (each is gated below on this
-#: value through two routes, and a [NOTE] records both numbers).
-RECOMPUTED = {
-    "Omegaz_Tlt_first": "0.0417",
-    "locked_q_a": {"alignment": ("1.01", "1148"), "exhaustion": ("1.01", "1148"), "anti-alignment": ("1.08", "1180")},
-    "unlocked_a": "460",
 }
 
 
@@ -483,13 +475,7 @@ first = math.sqrt(2) * ts.tidal_C1(2, 1) * ts.T_lt_explicit(0.2) / 1.16 / ts.T_t
 # the first coefficient in closed form: sqrt(2) C_1 = 9, alpha^7 T_lt/M -> 3, so 27 alpha^-11 (a/M)^-7/2 X
 close("eqn:Omegaz-Tlt-expanded: first coefficient, sqrt(2/m)C1 (T_lt/T_tidal)(S_c/L)/X at alpha=0.2, a/M=1e3 with q, X, "
       "(1+4a^2) dropped, assembled from the definitions = 27/(0.2^11 10^10.5)", first, 27.0 / (0.2**11 * 10**10.5), 1e-8)
-ck.val("eqn:Omegaz-Tlt-expanded: first coefficient, rounded as in the paper (differs from the printed one: see the [NOTE])",
-       first, RECOMPUTED["Omegaz_Tlt_first"])
-ck.note("eqn:Omegaz-Tlt-expanded, first coefficient (Sec. 3.6)",
-        f"the paper prints {PRINTED['Omegaz_Tlt_first']}; the stated definitions give {first:.4f} = 27/(0.2^11 10^10.5) "
-        f"(two routes above). {PRINTED['Omegaz_Tlt_first']} is sqrt(2) x {PRINTED['timescales_ratio']['211']} = "
-        f"{math.sqrt(2) * float(PRINTED['timescales_ratio']['211']):.4f}, i.e. sqrt(2) times the coefficient of "
-        "eqn:timescales-ratio with C_1/(alpha sqrt(a/M)) set to 1; the second coefficient is reproduced")
+ck.val("eqn:Omegaz-Tlt-expanded: first coefficient", first, PRINTED["Omegaz_Tlt_first"])
 second = ts.gamma_dS(0.0, 1e3) * ts.T_lt_explicit(0.2) / 1.16 * threshold_analytic(1, 0.2) * 1.16
 ck.val("eqn:Omegaz-Tlt-expanded: second coefficient gamma_dS T_lt S (q -> 0, (1+4a^2) dropped)", second,
        PRINTED["Omegaz_Tlt_second"])
@@ -706,11 +692,11 @@ for a0, r0 in fig3:
             np.array_equal(r.exhaustion_only, viable <= r.Z), kind="NUM ")
 r = ul.unlocked_final_state_map(0.1, 2.0, Xg3, Cg3)
 corner = r.exhaustion_excluded & (r.cosbeta0 < 0)
-ck.true("Fig. 3 (a0=0.1, S0/L=2), region with cos b0 < 0 where exhaustion is excluded (green in the paper): the only "
+ck.true("Fig. 3 (a0=0.1, S0/L=2), region with cos b0 < 0 where exhaustion is excluded (blue in the paper): the only "
         "branch with X_f > 0 is J - L_* (alignment), X_f there spans the 0.04 contour",
         corner.any() and np.all(r.X_f_align[corner] > 0) and np.all(~(r.X_f_anti[corner] > 0))
         and r.X_f_align[corner].min() < 0.04 < r.X_f_align[corner].max(), kind="NUM ",
-        note=f"{corner.sum()} grid points; the paper colours this region as anti-alignment")
+        note=f"{corner.sum()} grid points; alignment reached from a retrograde start, after an orbit flip")
 rb = ul.unlocked_final_state_map(0.1, 2.0, Xg3, Cg3, color_by="mprime0")
 info("color_by='branch' vs 'mprime0' differ on %d of %d points of panel (0.1, 2)" % ((rb.outcome != r.outcome).sum(), r.outcome.size))
 for opt in (dict(growing="initial"), dict(area_theorem=False)):
@@ -884,7 +870,7 @@ if LEAV is not None:
     #     initial state, and T_lt,0/T_tidal,0 = 0.02; (q, a) and |S_c,0| iterated to self-consistency
     from gravatom.master import table_orbit          # noqa: E402
     T_lt02 = float(ts.T_lt_threshold(0.2, 2, 1, None, 1.0, LEAV))
-    orbit, txt, implied = {}, [], []
+    orbit, implied = {}, []
     for name, r in PL.items():
         X0, cb0 = r["X0"], r["cosb0"]
         Sc = X0 / 0.2
@@ -899,18 +885,16 @@ if LEAV is not None:
         close(f"tab:runs locked {name}: (q, a) from gravatom.timescales + Locked.seed_state (iterated) = "
               "gravatom.master.table_orbit (two implementations of the recipe)", [q, a], [qm, am_], 1e-9,
               note=f"|S_c,0| = {Sc:.6f}")
-        q_r, a_r = RECOMPUTED["locked_q_a"][name]
         ck.val(f"tab:runs locked {name}: q from B0 = {PRINTED['B0']} and T_lt,0/T_tidal,0 = {PRINTED['Tlt_over_Ttidal']} "
-               "(Leaver), rounded as in the table", q, q_r, source="expected")
-        ck.val(f"tab:runs locked {name}: a/M0, rounded as in the table", a, a_r, source="expected")
-        txt.append(f"{name}: printed ({r['q']}, {r['a']}), recomputed ({q:.4f}, {a:.1f})")
+               "(Leaver)", q, r["q"])
+        ck.val(f"tab:runs locked {name}: a/M0", a, r["a"])
         qp = brentq(lambda qq: (thr02(0.2) + Sc) / float(ts.L_star(qq, float(r["a"]), 1 + X0)) - B0_P, 0.1, 10.0)
         implied.append(RATIO_P * float(ts.T_tidal(0.2, qp, float(r["a"]), X0)) / T_lt02)
-    ck.note("tab:runs, (q, a/M_0) of the locked runs (Table 1)",
-            "; ".join(txt) + f". With B_0 = {PRINTED['B0']} and T_lt,0/T_tidal,0 = {PRINTED['Tlt_over_Ttidal']} the printed "
-            f"a/M_0 require a T_lt,0 equal to " + ", ".join(f"{x:.4f}" for x in implied) + f" (+-0.0013 from the rounding) "
-            f"times the Leaver 1/(E_211 - E_210) = {T_lt02:.6g} M_0, i.e. a hyperfine splitting about "
-            f"{1 / np.mean(implied) - 1:.1%} larger")
+    close(f"tab:runs locked: with B_0 = {PRINTED['B0']} and T_lt,0/T_tidal,0 = {PRINTED['Tlt_over_Ttidal']} the printed a/M_0 "
+          "(four digits) correspond to the Leaver T_lt,0 = 1/(E_211 - E_210), to the rounding of a", implied, np.ones(3),
+          3.7 * 0.5 / 1148,       # half a unit of the last digit of a; T_lt,0 ~ a^3.7 at fixed B_0 and ratio (q ~ 1)
+          note="T_lt,0 implied by the printed a / Leaver: " + ", ".join(f"{x:.4f}" for x in implied)
+          + f"; Leaver: {T_lt02:.6g} M_0")
     # --- locked final states: Sec. 3.5 with the K of the initial state of the runs (the convention of Table 1 and of
     #     the stars of Fig. 4), on the orbit of the recipe
     literal = []
@@ -950,13 +934,13 @@ if LEAV is not None:
           [[qq, aq]] * 4, 1e-12)
     a17 = [ts.solve_unlocked_orbit(0.08, r["X0"], float(PRINTED["unlocked_q"]), 0.2, spectrum=LEAV) for r in PU.values()]
     ck.val("tab:runs unlocked / Sec. 5.1: q of the shared orbit (Leaver)", qq, PRINTED["unlocked_q"])
-    ck.val("tab:runs unlocked: a/M0 of the shared orbit (Leaver), rounded as in the table", aq, RECOMPUTED["unlocked_a"], source="expected")
-    ck.note("tab:runs, a/M_0 of the unlocked runs (Table 1)",
-            f"printed {PRINTED['unlocked_a']}, recomputed {aq:.2f} with q = {qq:.7f}: one orbit, fixed at X_0 = 0.006 by "
-            "S_c,0 = 2 L_* and T_tidal,0 = 0.2 T_lt,0 (a ~ T_lt,0^(2/7) at fixed L_*: the printed value corresponds to a "
-            f"T_lt,0 smaller by the factor {(float(PRINTED['unlocked_a']) / aq) ** 3.5:.4f} +- 0.0038). Imposing "
-            f"T_tidal,0/T_lt,0 = 0.2 on each run with q = {PRINTED['unlocked_q']} exactly would give a/M_0 = "
-            + ", ".join(f"{x:.1f}" for x in a17))
+    ck.val("tab:runs unlocked: a/M0 of the shared orbit (Leaver)", aq, PRINTED["unlocked_a"])
+    ck.note("Sec. 5.1 / tab:runs: one orbit for the four unlocked runs",
+            f"the printed a/M_0 = {PRINTED['unlocked_a']} is {aq:.2f} with q = {qq:.7f}: one orbit, fixed at X_0 = 0.006 by "
+            "S_c,0 = 2 L_* and T_tidal,0 = 0.2 T_lt,0 (a ~ T_lt,0^(2/7) at fixed L_*: the printed value corresponds to "
+            f"{(float(PRINTED['unlocked_a']) / aq) ** 3.5:.4f} +- 0.0038 times the Leaver T_lt,0). Imposing "
+            f"T_tidal,0/T_lt,0 = 0.2 on each run with q = {PRINTED['unlocked_q']} exactly, as Sec. 5.1 reads, would give "
+            "a/M_0 = " + ", ".join(f"{x:.1f}" for x in a17))
     ck.val("Sec. 5.1: 'giving S0/L ~ 8.3' (mean of the four runs)",
            np.mean([S0L / float(ts.L_star(qq, aq, 1 + r["X0"])) for r in PU.values()]), PRINTED["S0_over_L"])
     for name, r in PU.items():

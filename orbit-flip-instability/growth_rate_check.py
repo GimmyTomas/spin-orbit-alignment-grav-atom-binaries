@@ -422,16 +422,18 @@ PAPER_RUNS = {
 def paper_run(name, rtol=1e-10, recompute=False, verbose=True):
     """Integrate (or load) a paper's orbit-flip run with dense sampling windows.
 
-    Parameters as printed in Table 1: ``alpha_0 = 0.08``, ``q = 0.0017``,
-    ``a/M_0 = 459`` (``table_system(name, printed=True)``), Leaver spectrum,
-    initial state ``|2 1 m'_0 = -1>`` (Sec. 5.1).
+    The runs of Table 1: ``alpha_0 = 0.08`` and the orbit shared by the unlocked
+    runs, fixed by ``S_c,0 = 2 L_*`` and ``T_tidal,0 = 0.2 T_lt,0`` at ``X_0 =
+    0.006`` (``table_system(name)``: ``q = 0.001735``, ``a/M_0 = 459.66``, which
+    the table prints as 0.0017 and 460), Leaver spectrum, initial state
+    ``|2 1 m'_0 = -1>`` (Sec. 5.1).
     """
     from gravatom.leaver import LeaverTable
 
     os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, f"{name}_printed_rtol{rtol:g}.npz")
+    path = os.path.join(OUT, f"{name}_rtol{rtol:g}.npz")
     spec = LeaverTable.load()
-    sy, c0 = table_system(name, spectrum=spec, printed=True)
+    sy, c0 = table_system(name, spectrum=spec)
     ts = sy.timescales()
     Tabs0 = ts["T_abs"]
     r0 = ts["Sc0"] / ts["L_star"]
@@ -919,7 +921,7 @@ def main(argv=None):
     # ------------------------------------------------------------------ E
     if "E" in parts and HAVE_NUMBA:
         print("=" * 118)
-        print("E. The paper's orbit-flip runs (Table 1; alpha_0 = 0.08, q = 0.0017, a = 459 M_0, Leaver spectrum)")
+        print("E. The paper's orbit-flip runs (Table 1; alpha_0 = 0.08, q = 0.001735, a = 459.66 M_0, Leaver spectrum)")
         print("=" * 118)
         out = _map(_analyse_paper_run_star, [(n, args.recompute) for n in PAPER_RUNS], min(jobs, 2))
         results["E"], series = {}, {}

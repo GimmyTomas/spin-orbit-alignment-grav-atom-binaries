@@ -57,10 +57,11 @@ defined as follows (`figures/common/runs.py` and `gravatom/master.py`: `TABLE_RU
   the run with `X_0 = 0.006` (orbit flip #2): `(q, a/M_0) = (0.00173497, 459.66)`. The other three runs then
   have `S_c,0/L_* = 4.22, 0.604, 3.31` and `T_lt,0/T_tidal,0 = 5.03, 4.98, 5.02`.
 
-`--convention printed` integrates instead the `(q, a/M_0)` printed in Table 1: `(1.02, 1144)`,
-`(1.08, 1176)` and `(0.0017, 459)`. It quantifies the difference between the two; the comparisons with the
-published landmarks that depend on the orbit are then reported in a `[NOTE]` instead of being gated.
-The output files of this convention carry the suffix `__printed`.
+Table 1 prints these values rounded. `--convention printed` integrates instead the `(q, a/M_0)` as printed:
+`(1.01, 1148)`, `(1.08, 1180)` and `(0.0017, 460)`. It quantifies what the rounding does (two digits of `q`
+are not enough for the unlocked runs); the comparisons with the published landmarks that depend on the
+orbit are then reported in a `[NOTE]` instead of being gated. The output files of this convention carry
+the suffix `__printed`.
 
 **Initial states.** Locked runs: `|211>` dressed with the other states of the multiplet by
 `eqn:adiabatic-elimination` in its explicit form (`MasterSystem.locked_initial_state(mode="explicit")`).
@@ -131,7 +132,7 @@ figure:
 | `--convention` (Table 1, Figs. 4-5) | `paper`: the orbits defined above | `printed`: the `(q, a)` printed in Table 1 |
 | `--J` (Fig. 4) | `seeded`: `J` of the initial state of the run | `printed`: `eqn:J-locked-initial` |
 | `--splitting` (Fig. 4) | `spectrum`: Leaver `E_a - E_b2` | `linear`: `E_a - E_b2 = 2/T_lt` |
-| `--color-by` (Fig. 3) | `branch`: colour by the branch of `eqn:branches` that has `X_f > 0` | `mprime0`: colour by the sign of `cos beta_0` (the colouring of the published figure) |
+| `--color-by` (Fig. 3) | `branch`: colour by the branch of `eqn:branches` that has `X_f > 0` (as in the published figure) | `mprime0`: colour by the sign of `cos beta_0`, i.e. by the initial state; differs in one corner of one panel, where a retrograde start ends aligned |
 | `--c3` (Fig. 6) | `alpha`: `C_3` evaluated at the actual `alpha` | `constant`: `C_3 = 2.564`, its small-`alpha` value |
 | `--mode` (Fig. 6) | `printed`: the ratios as printed | `assembled`: from the timescale definitions |
 | `--spectrum` (Figs. 2, 3, 6) | `detweiler`: `eqn:threshold`, `eqn:Gamma_nlm` | `leaver` |

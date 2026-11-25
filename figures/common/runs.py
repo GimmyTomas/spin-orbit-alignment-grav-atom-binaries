@@ -41,11 +41,12 @@ How the runs are defined (``convention=``)
       3.31`` and ``T_lt,0/T_tidal,0 = 5.03, 4.98, 5.02``.
 
     The resulting ``(q, a/M_0)`` are (1.01384, 1148.40), (1.01346, 1148.26),
-    (1.07989, 1180.01) and (0.00173497, 459.66); ``figures/table1_runs.py``
-    compares them, and every other column of Table 1, with the printed table.
+    (1.07989, 1180.01) and (0.00173497, 459.66), which Table 1 prints
+    rounded; ``figures/table1_runs.py`` compares them, and every other column
+    of Table 1, with the printed table.
 ``"printed"``
     ``q`` and ``a/M_0`` as printed in Table 1 (two to four digits):
-    (1.02, 1144), (1.08, 1176) and (0.0017, 459).  An alternative that needs
+    (1.01, 1148), (1.08, 1180) and (0.0017, 460).  An alternative that needs
     no input beyond the table, used to quantify what the rounding does.
 
 Both conventions use the same initial states (Sec. 5.1): for the locked runs

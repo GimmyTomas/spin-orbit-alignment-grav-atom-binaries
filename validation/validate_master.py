@@ -58,21 +58,16 @@ from gravatom.spectrum import Detweiler
 # revised.
 # ----------------------------------------------------------------------------
 PRINTED = {
-    "locked_q_a": {0.08: ("1.02", "1144"), 0.1: ("1.08", "1176")},         # X_0 -> (q, a/M_0)
+    "locked_q_a": {0.08: ("1.01", "1148"), 0.1: ("1.08", "1180")},         # X_0 -> (q, a/M_0)
     "B0": "0.04",
     "Tlt_over_Ttidal": "0.02",
     "unlocked_Sc0_over_L": {0.0128: "4.2", 0.0018: "0.60", 0.01: "3.3", 0.006: "2.0"},   # X_0 -> S_c,0/L_*
     "unlocked_q": "0.0017",
-    "unlocked_a": "459",
+    "unlocked_a": "460",
     "S0_over_L": "8.3",
     "a_over_rc_locked": "46",
     "a_over_rc_unlocked": "3",
 }
-#: What the recipes of the runs give with the Leaver spectrum, rounded as in the
-#: table, for the entries that differ from the printed ones in the last digits
-#: (verified in section E through a second implementation of the recipes and a
-#: second solver for the hyperfine splitting; the [NOTE]s give both numbers).
-RECOMPUTED = {"locked_q_a": {0.08: ("1.01", "1148"), 0.1: ("1.08", "1180")}, "unlocked_a": "460"}
 
 
 # ============================================================================
@@ -743,7 +738,7 @@ def check_initial(spectrum):
     a_u = float(PRINTED["unlocked_a"])
     ck.val(f"Sec. 5.1: a = {a_u:.0f} M_0 in units of r_c,0 (unlocked runs, 'a ~ 3 r_c,0')", a_u * 0.08**2,
            PRINTED["a_over_rc_unlocked"])
-    # unlocked rows: S_c0/L_* with L_* from eqn:orbital-definitions, S_c0 = X_0 M_0^2/alpha_0, a = 459 as printed
+    # unlocked rows: S_c0/L_* with L_* from eqn:orbital-definitions, S_c0 = X_0 M_0^2/alpha_0, a as printed
     rows = PRINTED["unlocked_Sc0_over_L"]
 
     def ratio(X0, q, a=a_u):
@@ -783,7 +778,6 @@ def check_initial(spectrum):
     T_this = 1.0 / spectrum.dE(2, 1, 1, 0, 0.2, spectrum.threshold(2, 1, 1, 0.2))
     if is_leaver(spectrum):
         # the table was generated with a Leaver spectrum: q and a follow from the recipes
-        txt = []
         for name in ("locked-alignment", "locked-anti-alignment"):
             par = TABLE_RUNS[name]
             X0 = par["X0"]
@@ -792,30 +786,27 @@ def check_initial(spectrum):
             ck.num(f"Table 1 (locked, X_0 = {X0}): (q, a) of table_system = gravatom.timescales.solve_locked_orbit with "
                    "|S_c,0| of the initial state (second implementation of the recipe)",
                    max(abs(qq / syl.q - 1), abs(aa / syl.a_orb - 1)), 0.0, atol=1e-9)
-            q_r, a_r = RECOMPUTED["locked_q_a"][X0]
-            ck.val(f"Table 1 (locked, X_0 = {X0}): q from B_0 = 0.04, T_lt,0/T_tidal,0 = 0.02, rounded as in the table",
-                   syl.q, q_r, source="expected")
-            ck.val(f"Table 1 (locked, X_0 = {X0}): a/M_0, rounded as in the table", syl.a_orb, a_r, source="expected")
-            txt.append(f"X_0 = {X0}: printed ({PRINTED['locked_q_a'][X0][0]}, {PRINTED['locked_q_a'][X0][1]}), recomputed "
-                       f"({syl.q:.4f}, {syl.a_orb:.1f})")
+            q_r, a_r = PRINTED["locked_q_a"][X0]
+            ck.val(f"Table 1 (locked, X_0 = {X0}): q from B_0 = 0.04, T_lt,0/T_tidal,0 = 0.02", syl.q, q_r)
+            ck.val(f"Table 1 (locked, X_0 = {X0}): a/M_0", syl.a_orb, a_r)
         # the one spectral input of the recipe, through a solver that shares no code with the table
         from gravatom.leaver import solve_omega
         at = float(spectrum.threshold(2, 1, 1, 0.2))
         w1, w0 = (solve_omega(2, 1, m, 0.2, at, digits=13, method="direct") for m in (1, 0))
         ck.num("T_lt,0(alpha_0 = 0.2) = 1/(E_211 - E_210) of the Leaver table = direct-integration solver "
                "(no continued fraction)", T_this, 1.0 / float((w1 - w0).real), rtol=1e-9)
-        ck.note("tab:runs, (q, a/M_0) of the locked runs (Table 1)",
-                "; ".join(txt) + f". The printed rows imply T_lt,0 = {0.5 * (T1 + T2):.6g} M_0 (eqn:T_tidal with the printed q, "
-                f"a and T_lt,0/T_tidal,0 = 0.02), {T_this / (0.5 * (T1 + T2)) - 1:.1%} below the Leaver value {T_this:.6g} M_0 "
-                "verified above, i.e. a hyperfine splitting E_211 - E_210 larger by that amount")
+        ck.num("Table 1 (locked): T_lt,0 implied by the printed rows (eqn:T_tidal with the printed q, a and "
+               "T_lt,0/T_tidal,0 = 0.02) = the Leaver 1/(E_211 - E_210), to the rounding of q (three digits) and a (four)",
+               0.5 * (T1 + T2), T_this, rtol=6e-3, note=f"printed rows: {T1:.6g}, {T2:.6g} M_0; Leaver: {T_this:.6g} M_0")
         a_rec = ref.a_orb
-        ck.val("Table 1 (unlocked): a/M_0 of the shared orbit, rounded as in the table", a_rec, RECOMPUTED["unlocked_a"], source="expected")
+        ck.val("Table 1 (unlocked): a/M_0 of the shared orbit", a_rec, PRINTED["unlocked_a"])
         ck.val("Table 1 (unlocked) / Sec. 5.1: q of the shared orbit", ref.q, PRINTED["unlocked_q"])
         a_each = [MasterSystem.from_ratios(0.08, X0, 0.5, 5.0, q=q_p, spectrum=spectrum).a_orb for X0 in rows]
-        ck.note("tab:runs, a/M_0 of the unlocked runs (Table 1)",
-                f"printed {PRINTED['unlocked_a']}, recomputed {a_rec:.2f} with q = {ref.q:.7f} (one orbit, fixed at X_0 = 0.006 "
-                f"by S_c,0 = 2 L_* and T_tidal,0 = 0.2 T_lt,0; a ~ T_lt,0^(2/7) at fixed L_*). Imposing T_tidal,0/T_lt,0 = 0.2 "
-                f"on each run separately with q = {q_p} would give " + ", ".join(f"{a:.1f}" for a in a_each))
+        ck.note("Sec. 5.1 / tab:runs: one orbit for the four unlocked runs",
+                f"the printed a/M_0 = {PRINTED['unlocked_a']} is {a_rec:.2f} with q = {ref.q:.7f}: one orbit, fixed at "
+                "X_0 = 0.006 by S_c,0 = 2 L_* and T_tidal,0 = 0.2 T_lt,0 (a ~ T_lt,0^(2/7) at fixed L_*). Imposing "
+                f"T_tidal,0/T_lt,0 = 0.2 on each run separately with q = {q_p}, as Sec. 5.1 reads, would give "
+                + ", ".join(f"{a:.1f}" for a in a_each))
     else:
         ck.true(f"[info] Table 1 was generated with Leaver frequencies: the printed locked rows imply T_lt,0 = {T1:.4g} M_0 "
                 f"= {T1 / T_det:.2f} x the Detweiler value eqn:T_lt ({T_det:.4g}); q and a are therefore not reproduced "

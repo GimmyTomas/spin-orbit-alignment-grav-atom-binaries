@@ -49,7 +49,7 @@ ck = Checker("Sec. 3.6 -- alignment timescale (eqn:Omegaz-Tlt-expanded ... eqn:T
 
 #: numbers printed in the paper that are compared against below (one place, for revisions of the text)
 PRINTED = {
-    "Omegaz_c1": "0.0414",          # Sec. 3.6, eqn:Omegaz-Tlt-expanded, first coefficient
+    "Omegaz_c1": "0.0417",          # Sec. 3.6, eqn:Omegaz-Tlt-expanded, first coefficient
     "Omegaz_c2": "3.75e-4",         # Sec. 3.6, eqn:Omegaz-Tlt-expanded, second coefficient
     "2C1^2/m_a 211": "81",          # eqn:T_align-small
     "2C1^2/m_a 322": "729",
@@ -108,7 +108,7 @@ exact2 = (2 + 3 * q / 2) * 12 / (al**6 * aM**3 * (1 - e**2) ** R(3, 2)) * (1 + X
 ck.sym("|211>, second term, exact: (2 + 3q/2) 12 [1 + X + X/(4 alpha^2)] / [alpha^6 (a/M)^3 (1-e^2)^(3/2)]",
        sp.simplify(term2 / exact2 - 1), 0)
 # paper's second line:
-#   ~ -0.0414 X (0.2/alpha)^11 (10^3/(a/M))^(7/2) + 3.75e-4 (1 + m_a^2 X/(4 alpha^2)) (0.2/alpha)^6 (10^3/(a/M))^3
+#   ~ -0.0417 X (0.2/alpha)^11 (10^3/(a/M))^(7/2) + 3.75e-4 (1 + m_a^2 X/(4 alpha^2)) (0.2/alpha)^6 (10^3/(a/M))^3
 shape1 = X * (R(1, 5) / al) ** 11 * (1000 / aM) ** R(7, 2)
 shape2 = (1 + X / (4 * al**2)) * (R(1, 5) / al) ** 6 * (1000 / aM) ** 3
 drop = {q: 0, e: 0, beta: 0}
@@ -126,11 +126,10 @@ c1_route = -(term1 / X).subs(pt) / (1 + 4 * R(1, 5) ** 2)
 ck.num("eqn:Omegaz-Tlt-expanded, first coefficient from the definitions (alpha = 0.2, a = 1e3 M, q, X -> 0, e = 0, "
        "cos(beta) = 1, (1+4 alpha^2) dropped) = 27/(0.2^11 10^10.5) = 0.04169",
        sp.N(c1_route, 30), sp.N(c1_num, 30), rtol=1e-20)
-ck.note("eqn:Omegaz-Tlt-expanded (Sec. 3.6), first coefficient",
-        f"the paper prints {PRINTED['Omegaz_c1']}; with the approximations stated there it is 27/(0.2^11 10^10.5) = "
-        f"{float(c1_num):.4f} ({float(c1_num * R(29, 25)):.4f} keeping (1+4 alpha^2) at alpha = 0.2); "
-        f"{PRINTED['Omegaz_c1']} = sqrt(2) x 0.0293 (the prefactor of eqn:timescales-ratio), i.e. the remaining factor "
-        "C_1 m_a/(alpha sqrt(a/M)) = 9/(sqrt(2) 0.2 sqrt(1000)) = 1.0062 set to 1")
+ck.val("eqn:Omegaz-Tlt-expanded, first coefficient: 27/(0.2^11 10^10.5), i.e. dropping (1+4 alpha^2), sqrt(1+q), "
+       "1/sqrt(1+X) and (1-e^2)^(-2) at cos(beta) = 1",
+       c1_num, PRINTED["Omegaz_c1"],
+       note=f"{float(c1_num * R(29, 25)):.4f} keeping (1+4 alpha^2) at alpha = 0.2")
 coef2 = sp.simplify((term2 / shape2).subs(drop))
 ck.sym("   second term / [(1 + m_a^2 X/(4 alpha^2)) (0.2/alpha)^6 (1e3 M/a)^3] at q -> 0, e = 0 equals "
        "(24/(0.2^6 10^9)) [1 + X + X/(4 alpha^2)]/[1 + X/(4 alpha^2)]: exponents 6 and 3 confirmed; "
@@ -438,6 +437,15 @@ Lx_ab1 = sp.sqrt(m / 2)                                     # eqn:Lx-Ly-ab1
 Scx = (Mc0 / mu) * 2 * Lx_ab1 * zr                          # eqn:cloud-observables, pair (a, b_1)
 absca2 = Sc * mu / (m * Mc0)                                # S_c = m_a M_c0 |c_a|^2/mu
 r1_gen = -ep * C1 * sb * cb / (1 + Sc / S - Oz * Tlt)       # eqn:locked-populations
+zi = sp.Symbol("Im_z", real=True)                           # Im(c_a^* c_b1)
+zc = zr + sp.I * zi
+Ly_ab1 = -sp.I * sp.sqrt(m / 2)                             # eqn:Lx-Ly-ab1
+Scx_full = (Mc0 / mu) * (Lx_ab1 * zc + sp.conjugate(Lx_ab1 * zc))      # eqn:cloud-observables, pair (a, b_1)
+Scy_full = (Mc0 / mu) * (Ly_ab1 * zc + sp.conjugate(Ly_ab1 * zc))
+ck.sym("Sec. 3.6: S_c^perp = (2 M_c0/mu) (L_x)_{a b1} c_a^* c_b1 as printed is S_cx + i S_cy of eqn:cloud-observables "
+       "for the pair (a, b_1); with eqn:locked-populations (c_a^* c_b1 real) it is S_cx",
+       sp.Matrix([sp.expand(Scx_full + sp.I * Scy_full - 2 * (Mc0 / mu) * Lx_ab1 * zc),
+                  sp.expand(Scx_full - Scx), sp.expand(Scy_full.subs(zi, 0))]), sp.zeros(3, 1))
 ck.sym("S_c^perp = S_cx = 2 (M_c0/mu) (L_x)_{a b1} Re(c_a^* c_b1) = -sqrt(2/m_a) C_1 (T_lt/T_tidal) S_c sin(beta) cos(beta)/(1+S_c/S-Omega_z T_lt) "
        "~ (T_lt/T_tidal) S_c",
        sp.simplify(Scx.subs(zr, absca2 * r1_gen) + sp.sqrt(2 / m) * C1 * ep * Sc * sb * cb / (1 + Sc / S - Oz * Tlt)), 0)
@@ -446,10 +454,10 @@ ck.sym("S_c^perp = S_cx = 2 (M_c0/mu) (L_x)_{a b1} Re(c_a^* c_b1) = -sqrt(2/m_a)
 a5, X5, c5, e5 = R(1, 5), R(2, 25), R(17, 20), R(1, 50)
 ScS5 = (X5 / a5) / lc.threshold_atilde(1, a5)
 perp5 = -9 * e5 * sp.sqrt(1 - c5**2) * c5 / (1 + ScS5)       # S_cx/S_c, sqrt(2/m_a) C_1 = 9
-ck.note("Sec. 3.6: \"S_c^perp = (L_x)_{ab1} c_a^* c_b1 ~ (T_lt/T_tidal) S_c\"",
-        "eqn:cloud-observables give S_c^perp = S_cx = 2 (M_c0/mu) (L_x)_{ab1} Re(c_a^* c_b1) (verified above); the printed "
-        f"expression lacks the factor 2 M_c0/mu (= 2 S_c0/m_a = {float(2 * X5 / a5):.1f} M_0^2 for the locked "
-        "alignment run of Table 1) and the real part.  The estimate ~ (T_lt/T_tidal) S_c is right: S_cx/S_c = "
-        f"{float(perp5):.3f} at the start of the locked alignment run of Table 1")
+ck.true("Sec. 3.6: \"S_c^perp ~ (T_lt/T_tidal) S_c\": |S_cx/S_c| = sqrt(2/m_a) C_1 |sin(beta) cos(beta)|/(1+S_c/S) "
+        "(T_lt/T_tidal) is of order T_lt/T_tidal at the start of the locked alignment run of Table 1",
+        0.5 * e5 < abs(perp5) < 10 * e5, kind="NUM ",
+        note=f"S_cx/S_c = {float(perp5):.3f} = {float(perp5 / e5):.2f} T_lt/T_tidal; the prefactor 2 M_c0/mu = "
+             f"2 S_c0/m_a = {float(2 * X5 / a5):.1f} M_0^2 there")
 
 raise SystemExit(ck.summary())

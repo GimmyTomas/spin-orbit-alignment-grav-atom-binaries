@@ -34,24 +34,17 @@ How the printed table compares
 All printed values are collected in :data:`PRINTED`.  With the recipes and the
 Leaver spectrum of this repository:
 
-* reproduced to the printed digits (``[VAL ]``): ``B_0``, ``S_c,0/L_*``, the
-  ratios of timescales, ``q`` of the unlocked runs, ``S_0/L_* ~ 8.3``,
-  ``a ~ 46 r_c,0`` and ``3 r_c,0``, and six of the seven final states;
-* not reproduced to the printed digits (:data:`SHIFTED`): ``(q, a/M_0)`` of
-  the locked runs (1.014, 1148 and 1.080, 1180; printed 1.02, 1144 and 1.08,
-  1176), ``a/M_0`` of the unlocked runs (459.7; printed 459), and
-  ``cos(beta_f)`` of the unlocked exhaustion run (-0.28; printed -0.27).  All
-  three follow from one number, the hyperfine splitting ``E_211 - E_210`` on
-  the threshold, which fixes ``T_lt,0``: the printed ``(q, a)`` correspond to
-  a splitting larger than the Leaver value used here by about 1.3% at
-  ``alpha_0 = 0.2`` and by a few tenths of a per cent at ``alpha_0 = 0.08``
-  (the ``[NOTE]`` lines give the numbers).  For these entries the gate is
-  on the recomputed value, verified through an independent route (the
-  splitting with a second solver that shares no code with the tabulated one;
-  the orbit with two implementations of the recipe; the final obliquity in
-  two formulations of the master equations, at two tolerances, and against the
-  conservation law), and a ``[NOTE]`` records the printed and the recomputed
-  numbers.
+* every column is reproduced to the printed digits (``[VAL ]``): ``B_0``,
+  ``S_c,0/L_*``, the ratios of timescales, ``q`` and ``a/M_0``, ``S_0/L_* ~
+  8.3``, ``a ~ 46 r_c,0`` and ``3 r_c,0``, and the seven final states;
+* ``(q, a/M_0)`` and ``cos(beta_f)`` of the unlocked exhaustion run follow
+  from one number, the hyperfine splitting ``E_211 - E_210`` on the threshold,
+  which fixes ``T_lt,0``, and the last of them is sensitive to it.  They are
+  therefore also verified through independent routes: the splitting with a
+  second solver that shares no code with the tabulated one; the orbit with
+  two implementations of the recipe; the final obliquity in two formulations
+  of the master equations, at two tolerances, and against the conservation
+  law.  A ``[NOTE]`` quantifies the fragility of that endpoint.
 
 ``--convention printed`` integrates instead the rounded ``(q, a/M_0)`` of the
 table.  These are not the runs of the paper: the final states are then
@@ -92,19 +85,19 @@ from checklib.verify import Checker  # noqa: E402
 PRINTED = {
     "rows": {
         "locked-alignment": dict(alpha0="0.2", X0="0.08", cos_beta0="0.85", par="0.04", ratio="0.02",
-                                 q="1.02", a="1144", final=("X_f", "0.024")),
+                                 q="1.01", a="1148", final=("X_f", "0.024")),
         "locked-exhaustion": dict(alpha0="0.2", X0="0.08", cos_beta0="0.65", par="0.04", ratio="0.02",
-                                  q="1.02", a="1144", final=("cos_beta_f", "0.83")),
+                                  q="1.01", a="1148", final=("cos_beta_f", "0.83")),
         "locked-anti-alignment": dict(alpha0="0.2", X0="0.1", cos_beta0="-0.92", par="0.04", ratio="0.02",
-                                      q="1.08", a="1176", final=("X_f", "0.063")),
+                                      q="1.08", a="1180", final=("X_f", "0.063")),
         "unlocked-alignment": dict(alpha0="0.08", X0="0.0128", cos_beta0="0.75", par="4.2", ratio="5",
-                                   q="0.0017", a="459", final=("X_f", "0.010")),
+                                   q="0.0017", a="460", final=("X_f", "0.010")),
         "unlocked-exhaustion": dict(alpha0="0.08", X0="0.0018", cos_beta0="-0.9", par="0.60", ratio="5",
-                                    q="0.0017", a="459", final=("cos_beta_f", "-0.27")),
+                                    q="0.0017", a="460", final=("cos_beta_f", "-0.28")),
         "unlocked-flip-1": dict(alpha0="0.08", X0="0.01", cos_beta0="-0.9", par="3.3", ratio="5",
-                                q="0.0017", a="459", final=("X_f", "0.0029")),
+                                q="0.0017", a="460", final=("X_f", "0.0029")),
         "unlocked-flip-2": dict(alpha0="0.08", X0="0.006", cos_beta0="-0.6", par="2.0", ratio="5",
-                                q="0.0017", a="459", final=("cos_beta_f", "1")),
+                                q="0.0017", a="460", final=("cos_beta_f", "1")),
     },
     "text": {
         "B0_locked": "0.04",                    # "All of them have ... B_0 = 0.04"
@@ -115,18 +108,6 @@ PRINTED = {
         "a_over_rc_locked": "46",               # "a ~ 46 r_c,0 in the locked cases"
         "a_over_rc_unlocked": "3",              # "a ~ 3 r_c,0 in the unlocked cases"
     },
-}
-
-#: Printed entries that the recipes with the Leaver spectrum of this repository
-#: do not reproduce to the printed digits, with the value that the gates verify
-#: (rounded as the table would print it).  See the module docstring.
-SHIFTED = {
-    ("locked-alignment", "q"): "1.01", ("locked-alignment", "a"): "1148",
-    ("locked-exhaustion", "q"): "1.01", ("locked-exhaustion", "a"): "1148",
-    ("locked-anti-alignment", "a"): "1180",
-    ("unlocked-alignment", "a"): "460", ("unlocked-exhaustion", "a"): "460",
-    ("unlocked-flip-1", "a"): "460", ("unlocked-flip-2", "a"): "460",
-    ("unlocked-exhaustion", "final"): "-0.28",
 }
 
 EX = "unlocked-exhaustion"
@@ -286,30 +267,18 @@ def gates_columns(ck, C, T_lt):
         p, c = P(n), C[n]
         ck.val(f"{tag(n)}: B_0", c["B0"], p["par"])
         ck.val(f"{tag(n)}: T_lt,0/T_tidal,0", c["ratio"], p["ratio"])
-    locked_txt = []
+    # (q, a/M_0) of the locked rows; the T_lt,0 for which the recipe would give exactly the printed a/M_0 (four
+    # digits: q from B_0 at that a, T_lt,0 from the ratio) measures how tightly the printed a pins the splitting
+    from scipy.optimize import brentq
     for n in runs.LOCKED:
         p, c = P(n), C[n]
-        cp = runs.initial_columns(n, float(p["q"]), float(p["a"]))
-        locked_txt.append(f"{runs.RUNS[n]['label']}: printed ({p['q']}, {p['a']}), recomputed ({c['q']:.4f}, {c['a']:.1f}); "
-                          f"the printed pair has B_0 = {cp['B0']:.4f}, T_lt,0/T_tidal,0 = {cp['ratio']:.5f}")
-        for col in ("q", "a"):
-            if (n, col) in SHIFTED:
-                ck.val(f"{tag(n)}: {col}{'/M_0' if col == 'a' else ''} from the recipe, rounded as in the table "
-                       "(differs from the printed entry: see the [NOTE] below)", c[col], SHIFTED[(n, col)], source="expected")
-            else:
-                ck.val(f"{tag(n)}: {col}{'/M_0' if col == 'a' else ''}", c[col], p[col])
-    # the T_lt,0 for which the recipe gives the printed a/M_0 (four digits): q from B_0 at that a, T_lt,0 from the ratio
-    from scipy.optimize import brentq
-    implied = []
-    for n in runs.LOCKED:
-        a_p, c = float(P(n)["a"]), C[n]
+        a_p = float(p["a"])
         q_p = brentq(lambda q: runs.initial_columns(n, q, a_p, c0=c["c0"])["B0"] - float(T["B0_locked"]), 0.1, 10.0, xtol=1e-13)
-        implied.append(runs.initial_columns(n, q_p, a_p, c0=c["c0"])["ratio"] / float(T["Tlt_over_Ttidal_locked"]))
-    ck.note("tab:runs, (q, a/M_0) of the locked runs (Table 1)",
-            "; ".join(locked_txt) + f". The recipe B_0 = {T['B0_locked']}, T_lt,0/T_tidal,0 = {T['Tlt_over_Ttidal_locked']} "
-            f"gives the printed a/M_0 only for a T_lt,0 smaller than the Leaver 1/(E_211 - E_210) = {T_lt[0.2]:.6g} M_0 "
-            "(verified above with two solvers) by the factors " + ", ".join(f"{1 / x:.4f}" for x in implied)
-            + f" (+-0.0013 from the rounding of a), i.e. for a hyperfine splitting about {np.mean(implied) - 1:.1%} larger")
+        implied = runs.initial_columns(n, q_p, a_p, c0=c["c0"])["ratio"] / float(T["Tlt_over_Ttidal_locked"])
+        ck.val(f"{tag(n)}: q", c["q"], p["q"], note=f"recipe: {c['q']:.5f}")
+        ck.val(f"{tag(n)}: a/M_0", c["a"], p["a"],
+               note=f"recipe: {c['a']:.2f}; the printed a/M_0 = {p['a']} +- 0.5 corresponds to T_lt,0 = "
+                    f"({1 / implied:.4f} +- {3.5 * 0.5 / a_p:.4f}) x the Leaver 1/(E_211 - E_210) = {T_lt[0.2]:.6g} M_0")
     # --- unlocked rows
     q, a = runs.orbit(REF, "paper")
     for n in runs.UNLOCKED:
@@ -318,15 +287,12 @@ def gates_columns(ck, C, T_lt):
         ck.val(f"{tag(n)}: T_lt,0/T_tidal,0", c["ratio"], p["ratio"], note=f"T_tidal,0/T_lt,0 = {1 / c['ratio']:.4f}")
     ck.val("unlocked runs: q", q, PRINTED["rows"][REF]["q"], note="one mass ratio for the four rows")
     ck.val("Sec. 5.1: 'q ~ 0.0017'", q, T["q_unlocked"])
-    ck.val("unlocked runs: a/M_0 from the recipe, rounded as in the table (differs from the printed entry: see the "
-           "[NOTE] below)", a, SHIFTED[(REF, "a")], source="expected")
     a_p = float(P(REF)["a"])
-    ck.note("tab:runs, a/M_0 of the unlocked runs (Table 1)",
-            f"printed {P(REF)['a']}, recomputed {a:.2f} (q = {q:.7f}). The recipe fixes L_* = S_c,0/2 = "
-            f"{C[REF]['L']:.4f} M_0^2 whatever the spectrum, and a ~ T_lt,0^(2/7) at fixed L_*: the printed "
-            f"a/M_0 = {P(REF)['a']} +- 0.5 corresponds to a T_lt,0 smaller than the Leaver 1/(E_211 - E_210) = "
-            f"{T_lt[0.08]:.6g} M_0 (verified above with two solvers) by the factor {(a_p / a) ** 3.5:.4f} +- "
-            f"{3.5 * 0.5 / a_p:.4f}")
+    ck.val("unlocked runs: a/M_0", a, P(REF)["a"],
+           note=f"recipe: {a:.2f} (q = {q:.7f}), one orbit for the four rows; the recipe fixes L_* = S_c,0/2 = "
+                f"{C[REF]['L']:.4f} M_0^2 whatever the spectrum and a ~ T_lt,0^(2/7) at fixed L_*: the printed "
+                f"a/M_0 = {P(REF)['a']} +- 0.5 corresponds to T_lt,0 = ({(a_p / a) ** 3.5:.4f} +- {3.5 * 0.5 / a_p:.4f}) x "
+                f"the Leaver 1/(E_211 - E_210) = {T_lt[0.08]:.6g} M_0")
     # --- numbers quoted in the text of Sec. 5.1
     arc = [C[n]["a_over_rc"] for n in runs.LOCKED]
     for n, x in zip(runs.LOCKED, arc):
@@ -371,7 +337,7 @@ def gates_rounding(ck, C):
     lo = max(interval(n)[0] for n in runs.UNLOCKED)
     hi = min(interval(n)[1] for n in runs.UNLOCKED)
     q_r, a_r = runs.orbit(REF, "paper")
-    q_same_L = brentq(lambda q: par(REF, q) - C[REF]["Sc0_over_L"], 1e-4, 1e-2, xtol=1e-14)   # same L_* at a = 459
+    q_same_L = brentq(lambda q: par(REF, q) - C[REF]["Sc0_over_L"], 1e-4, 1e-2, xtol=1e-14)   # same L_* at the printed a
     ck.true(f"unlocked rows: the four printed S_c,0/L_* are reproduced at the printed a/M_0 = {P(REF)['a']} by the mass "
             f"ratios {lo:.6f} < q < {hi:.6f}; the interval contains the L_* of the recipe and values that round to "
             f"{T['q_unlocked']}", lo < q_same_L < hi and lo < 0.00175 and hi > 0.00165, kind="NUM ",
@@ -409,7 +375,7 @@ def gates_final(ck, args, S, V, rows):
         what = "X_f" if kind == "X_f" else "cos(beta_f)"
         note = f"predicted ({pred['how']}): {pred[kind]:.4f}; conservation dM, dJ = {c['M_tot']:.0e}, {c['J']:.0e}"
         listed.append(f"{tag(n)}: {r['final']:.4g} [{pv}]")
-        if paper and (n, "final") not in SHIFTED:
+        if paper:
             ck.val(f"{tag(n)}: final state of the direct integration, {what}", r["final"], pv, note=note)
         # the same number against the conservation laws / a second formulation
         if runs.RUNS[n]["regime"] == "locked":
@@ -442,11 +408,9 @@ def gates_final(ck, args, S, V, rows):
                     abs(fg - pred[kind]) < 0.2 * abs(r["final"] - pred[kind]), kind="NUM ",
                     note=f"master with gamma_dS = 0: {fg:.4f}; reduced: {pred[kind]:.4f}; master: {r['final']:.4f}")
             if paper:
-                ck.val(f"{tag(n)}: {what} of the direct integration, rounded as in the table (differs from the printed "
-                       "entry: see the [NOTE] below)", r["final"], SHIFTED[(n, "final")], note=note, source="expected")
                 g = r["geodetic_ratio"]
-                ck.note("tab:runs, cos(beta_f) of the unlocked exhaustion run (Table 1)",
-                        f"printed {pv}, recomputed {r['final']:.4f} (verified above in two formulations, at two tolerances and "
+                ck.note("tab:runs, cos(beta_f) of the unlocked exhaustion run (Table 1): a fragile endpoint",
+                        f"printed {pv}, found {r['final']:.4f} (verified above in two formulations, at two tolerances and "
                         f"against the conservation of J). This endpoint is fragile: gamma_dS S_0 T_lt,0 = {g:.3f}, i.e. the "
                         "geodetic precession of the orbit about the BH spin (eqn:dotL) is nearly as fast as the "
                         "Lense-Thirring precession of the cloud, 1/T_lt, and the run departs from the single-state reduction "

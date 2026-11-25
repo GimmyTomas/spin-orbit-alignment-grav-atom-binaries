@@ -268,14 +268,11 @@ ck.sym("in terms of B_0 = (S_0+S_c0)/L_*: alignment for cos(beta_0) > s - (B_0/2
        sp.Matrix([red(R_al.subs(toB) - (s - B0 * (1 - s**2) / 2)), red(R_an.subs(toB) - (-s - B0 * (1 - s**2) / 2))]),
        sp.zeros(2, 1))
 cosbf_B = cosbf_g.subs(toB)
-ck.sym("B_0 = 0: outcomes symmetric under cos(beta_0) -> -cos(beta_0): boundaries +-s, and cos(beta_f) = cos(beta_0)/s is odd",
+ck.sym("Sec. 3.5 (B_0 = 0): \"the outcomes are symmetric with respect to cos(beta_0) = 0\": under cos(beta_0) -> "
+       "-cos(beta_0) the boundaries are +-s, and cos(beta_f) = cos(beta_0)/s is odd",
        sp.Matrix([sp.limit(R_al.subs(toB) + R_an.subs(toB), B0, 0), sp.limit(cosbf_B, B0, 0) - c0 / s]), sp.zeros(2, 1))
 # numbers for the published Fig. 2 panels (alpha_0 = 0.1, m_a = 1), at X_0 = 0.05
 s_num = float((paper_Sx / paper_G0).subs({m: 1, al0: sp.Rational(1, 10), X0: sp.Rational(1, 20), M0: 1}))
-ck.note("Sec. 3.5 (B_0 = 0): \"the outcomes are symmetric with respect to beta_0 = 0\"",
-        "the symmetry verified above is cos(beta_0) -> -cos(beta_0), i.e. about beta_0 = pi/2 (the boundaries are "
-        f"cos(beta_0) = +-S|_(X=0)/(S_0+S_c0) = +-{s_num:.3f} at alpha_0 = 0.1, X_0 = 0.05); "
-        "beta_0 -> -beta_0 leaves every function of cos(beta_0) unchanged")
 Jm = sp.sqrt(L**2 + G0**2 + 2 * L * G0 * c0)
 ck.sym("B_0 = 0 (L_* -> oo): J - L_* -> (S_0+S_c0) cos(beta_0), so |J - L_*| and X_f depend on |cos(beta_0)| only",
        sp.limit(Jm - L, L, sp.oo) - G0 * c0, 0)

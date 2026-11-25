@@ -180,19 +180,19 @@ UNLOCKED_ORBIT = dict(X0_ref=0.006, Sc0_over_Lstar=2.0, Ttidal_over_Tlt=0.2)
 #: final state quoted there.
 TABLE_RUNS = {
     "locked-alignment": dict(regime="locked", alpha0=0.2, X0=0.08, cos_beta0=0.85, B0=0.04,
-                             Tlt_over_Ttidal=0.02, printed=(1.02, 1144.0), final=("X_f", 0.024)),
+                             Tlt_over_Ttidal=0.02, printed=(1.01, 1148.0), final=("X_f", 0.024)),
     "locked-exhaustion": dict(regime="locked", alpha0=0.2, X0=0.08, cos_beta0=0.65, B0=0.04,
-                              Tlt_over_Ttidal=0.02, printed=(1.02, 1144.0), final=("cos_beta_f", 0.83)),
+                              Tlt_over_Ttidal=0.02, printed=(1.01, 1148.0), final=("cos_beta_f", 0.83)),
     "locked-anti-alignment": dict(regime="locked", alpha0=0.2, X0=0.1, cos_beta0=-0.92, B0=0.04,
-                                  Tlt_over_Ttidal=0.02, printed=(1.08, 1176.0), final=("X_f", 0.063)),
+                                  Tlt_over_Ttidal=0.02, printed=(1.08, 1180.0), final=("X_f", 0.063)),
     "unlocked-alignment": dict(regime="unlocked", alpha0=0.08, X0=0.0128, cos_beta0=0.75, q=0.0017,
-                               Tlt_over_Ttidal=5.0, printed=(0.0017, 459.0), final=("X_f", 0.010)),
+                               Tlt_over_Ttidal=5.0, printed=(0.0017, 460.0), final=("X_f", 0.010)),
     "unlocked-exhaustion": dict(regime="unlocked", alpha0=0.08, X0=0.0018, cos_beta0=-0.9, q=0.0017,
-                                Tlt_over_Ttidal=5.0, printed=(0.0017, 459.0), final=("cos_beta_f", -0.27)),
+                                Tlt_over_Ttidal=5.0, printed=(0.0017, 460.0), final=("cos_beta_f", -0.28)),
     "unlocked-flip-1": dict(regime="unlocked", alpha0=0.08, X0=0.01, cos_beta0=-0.9, q=0.0017,
-                            Tlt_over_Ttidal=5.0, printed=(0.0017, 459.0), final=("X_f", 0.0029)),
+                            Tlt_over_Ttidal=5.0, printed=(0.0017, 460.0), final=("X_f", 0.0029)),
     "unlocked-flip-2": dict(regime="unlocked", alpha0=0.08, X0=0.006, cos_beta0=-0.6, q=0.0017,
-                            Tlt_over_Ttidal=5.0, printed=(0.0017, 459.0), final=("cos_beta_f", 1.0)),
+                            Tlt_over_Ttidal=5.0, printed=(0.0017, 460.0), final=("cos_beta_f", 1.0)),
 }
 
 _ORBIT_KEYS = ("B0", "Sc0_over_Lstar", "q", "a_orb", "Tlt_over_Ttidal")

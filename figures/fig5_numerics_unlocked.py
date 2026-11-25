@@ -50,10 +50,11 @@ then have ``S_c,0/L_* = 4.22, 0.604, 3.31`` and ``T_lt,0/T_tidal,0 = 5.03,
 and the published stars, which depend on the orbit through ``L_*`` only,
 confirm it: each of three stars gives the ``L_*`` of the recipe to 1e-4.
 ``--convention printed`` integrates instead the rounded ``(q, a/M_0) =
-(0.0017, 459)`` of Table 1, whose ``L_*`` is 2.1% smaller: the flips then occur
-4-6% later and the endpoints move by up to 5%; these are not the published
-runs, and the comparison with the published landmarks that depend on the
-orbit is reported in a ``[NOTE]`` instead of being gated.
+(0.0017, 460)`` of Table 1, whose ``L_*`` is 2.0% smaller: the flips then occur
+3-4% later, orbit flip #1 ends at ``X_f = 0.0030`` instead of 0.0029 and the
+exhaustion run at ``cos(beta_f) = -0.26`` instead of -0.28; these are not the
+published runs, and the comparison with the published landmarks that depend
+on the orbit is reported in a ``[NOTE]`` instead of being gated.
 
 The orbit flip (instability of the ``J + L_*`` branch, Sec. 4.3)
 ----------------------------------------------------------------
@@ -71,6 +72,14 @@ interaction on the orbit-aligned initial state (the transient mentioned in
 Sec. 5.3).  The flip time depends on it only logarithmically,
 ``t_flip -> t_flip - T_flip ln(seed'/seed)``, which an explicit extra tilt
 confirms.  Published-quality settings: inertial formulation, rtol = 1e-10.
+With these the orbit flips at 15.458 and 3.499 ``T_abs,0``, against 15.445 and
+3.497 in the published figure: 0.08% and 0.05% later, less than one output
+step.  The difference is the tolerance of the integration, which slightly
+damps the growth of the nutation: sampled at the output times of the
+published runs, the first sample with ``cos(beta) > 0`` comes 7 samples (0.6%)
+later at ``rtol = 1e-9``, one sample later at ``1e-10`` and, at ``1e-11``, in
+the same sample (flip #2) or one sample later with the flip already inside
+the published one (flip #1).
 
 The exhaustion run
 ------------------
@@ -79,13 +88,12 @@ orbit about the BH spin (eqn:dotL) is nearly as fast as the Lense-Thirring
 precession of the cloud.  The run that ends with cloud exhaustion departs
 from the single-state reduction (star at ``cos(beta_f) = -0.228``) by an
 amount that depends on sub-per-cent details of the orbit and of the hyperfine
-splitting: it ends at ``cos(beta_f) = -0.280`` here (verified in two
-formulations of the master equations and at two tolerances) and at ``-0.268``
-in the published figure, which corresponds, like the printed ``(q, a)`` of
-Table 1, to a slightly larger hyperfine splitting (``figures/table1_runs.py``).
-With ``gamma_dS = 0`` the same run ends at ``-0.231``, next to the star.
+splitting: it ends at ``cos(beta_f) = -0.280``, here (verified in two
+formulations of the master equations and at two tolerances) as in the
+published figure and in Table 1.  With ``gamma_dS = 0`` the same run ends at
+``-0.231``, next to the star.
 
-Landmarks read off the published figure are collected in :data:`PRINTED`.
+Landmarks of the published figure are collected in :data:`PRINTED`.
 
 Outputs (``--out``, default ``figures/output/``): ``fig5_numerics_unlocked.pdf``,
 ``.png`` and ``.npz`` (plotted master and reduced curves; see its ``README``).
@@ -129,10 +137,10 @@ FLIPS = ("unlocked-flip-1", "unlocked-flip-2")
 AL, EX, F1, F2 = runs.UNLOCKED
 
 # ---------------------------------------------------------------------------
-# Everything the gates compare against: landmarks read off the published
-# Fig. 5 (vector PDF; times in units of T_abs,0) and the two numbers of the
-# text of Sec. 5.1 that the figure uses.  Update here when the
-# paper is revised.
+# Everything the gates compare against: landmarks of the published Fig. 5
+# (from the plotted data; times in units of T_abs,0) and the two numbers of
+# the text of Sec. 5.1 that the figure uses.  Update here when the paper is
+# revised.
 #   runs:          per run, the end of the solid curve (``master_end``), the star,
 #                  the times ``t_X``, ``t_c`` at which X and <cos beta> cross
 #                  ``X_level``, ``c_level``, the flip time (sign change of <cos beta>),
@@ -145,27 +153,36 @@ AL, EX, F1, F2 = runs.UNLOCKED
 # ---------------------------------------------------------------------------
 PRINTED = {
     "runs": {
-        AL: dict(master_end=dict(X=0.010076, cos_beta=1.0),
-                 star=dict(X=0.010076, cos_beta=1.0, M=1.0027, atilde=0.31257),
-                 X_level=0.0115, t_X=0.28430, c_level=0.9, t_c=0.34386),
-        EX: dict(master_end=dict(X=0.0, cos_beta=-0.26783, atilde=0.30527),
-                 star=dict(X=0.0, cos_beta=-0.22835, M=1.0018, atilde=0.30376),
-                 X_level=0.001, t_X=0.91542, c_level=-0.5, t_c=0.89600),
-        F1: dict(master_end=dict(X=0.0028669, cos_beta=1.0, atilde=0.31388),
-                 star=dict(X=0.0028667, cos_beta=1.0, M=1.0071, atilde=0.31388),
-                 t_flip=15.441, reduced_end_X=0.0094004, atilde_min=0.28952),
-        F2: dict(master_end=dict(X=0.0, cos_beta=1.0, atilde=0.29457),
-                 star=dict(X=0.0, cos_beta=1.0, M=1.0060, atilde=0.29457),
-                 t_flip=3.4995, reduced_end_X=0.0048151, atilde_min=0.28092),
+        AL: dict(master_end=dict(X=0.010076554, cos_beta=1.0),
+                 star=dict(X=0.010076514, cos_beta=1.0, M=1.0026963, atilde=0.31257098),
+                 X_level=0.0115, t_X=0.28445803, c_level=0.9, t_c=0.34339323),
+        EX: dict(master_end=dict(X=0.0, cos_beta=-0.28022255, atilde=0.30574431),
+                 star=dict(X=0.0, cos_beta=-0.22836908, M=1.0018, atilde=0.30375735),
+                 X_level=0.001, t_X=0.92049239, c_level=-0.5, t_c=0.91294386),
+        F1: dict(master_end=dict(X=0.0028670982, cos_beta=1.0, atilde=0.31387613),
+                 star=dict(X=0.0028668739, cos_beta=1.0, M=1.0071127, atilde=0.31387614),
+                 t_flip=15.445206, reduced_end_X=0.0094004642, atilde_min=0.28951468),
+        F2: dict(master_end=dict(X=0.0, cos_beta=1.0, atilde=0.29457211),
+                 star=dict(X=0.0, cos_beta=1.0, M=1.0060, atilde=0.29457174),
+                 t_flip=3.497328, reduced_end_X=0.0048149694, atilde_min=0.28091637),
     },
     "boundary": dict(upper_X_at_cos0=0.011394, lower_X_at_cos_m1=0.0065007, lower_cos_at_X0145=-0.15513),
     "blue_edge": dict(X=(0.006, 0.010, 0.0145), cos=(0.8475, 0.765, 0.6763)),
-    "atilde0": 0.31177,
+    "atilde0": 0.31177371,
     "S0_over_L": "8.3",
     "q": "0.0017",
-    "table_cos_beta_f_exhaustion": "-0.27",      # Table 1 (tab:runs)
+    "table_cos_beta_f_exhaustion": "-0.28",      # Table 1 (tab:runs)
 }
 PAPER = PRINTED["runs"]
+#: Tolerances of the comparison with the landmarks of the published figure, set from the measured agreement
+#: (in brackets).  Absolute, except ``time`` (relative).
+TOL = dict(
+    time=1e-3,          # times at which X and cos(beta) cross a level, regular runs [<= 3e-4: interpolation]
+    star=2e-7,          # stars [<= 1e-8] and ends of the dashed curves [<= 1e-9]
+    end=2e-6,           # final cos(beta), atilde, X of the runs [<= 9e-8; <= 2e-7 once relaxed onto the threshold]
+    t_flip=0.02,        # flip times, in T_abs,0: one output step of these runs [+0.013 and +0.002: module docstring]
+    atilde_min=2e-4,    # minimum of atilde, reached in the nutation after the flip [4e-5 (flip #1), 5e-7 (flip #2)]
+)
 S0_OVER_L_BACKGROUND = float(PRINTED["S0_over_L"])      # Sec. 5.1: "giving S_0/L_* ~ 8.3"
 
 
@@ -244,7 +261,7 @@ def region_fields(n=141, S0_over_L=S0_OVER_L_BACKGROUND):
     out = {"X": X}
     for key, c in (("up", np.linspace(1e-6, 1.0, n)), ("lo", np.linspace(-1.0, -1e-6, n))):
         Xg, Cg = np.meshgrid(X, c)
-        r = unlocked_final_state(0.08, Xg, Cg, S0_over_L=S0_over_L, color_by="mprime0")
+        r = unlocked_final_state(0.08, Xg, Cg, S0_over_L=S0_over_L)
         g = np.where(np.isfinite(r.min_growth), r.min_growth, np.nanmax(r.min_growth[np.isfinite(r.min_growth)]))
         out[key] = dict(c=c, e=np.abs(r.J_minus_L) - r.Z, g=g, outcome=r.outcome)
     return out
@@ -428,10 +445,30 @@ def save_data(D, thr, args, regions, outdir):
 # measurements
 # ---------------------------------------------------------------------------
 def flip_time(sol, T):
-    """Time (units of T_abs,0) at which the nutation-averaged cos(beta) changes sign after the approach to -1."""
+    """Time (units of T_abs,0) at which the nutation-averaged cos(beta) changes sign after the approach to -1.
+
+    ``cos_beta_mean[k]`` is the average over ``(t[k-1], t[k])``: it is attributed here to the midpoint of
+    that interval (attributing it to ``t[k]`` would delay the crossing by half an output step, 0.01 T_abs,0)."""
     m = sol.cos_beta_mean
-    i0 = int(np.argmin(m))
-    return runs.crossing(sol.t[i0:] / T, m[i0:], 0.0)
+    i0 = max(int(np.argmin(m)), 1)
+    tm = 0.5 * (sol.t[i0 - 1:-1] + sol.t[i0:])
+    return runs.crossing(tm / T, m[i0:], 0.0)
+
+
+def relaxed_endpoint(sol, thr, mu):
+    """``(X, atilde)`` once an aligned run has relaxed onto the |211> threshold.
+
+    The runs stop when ``sin(beta) < 1e-6``, which can be before the BH has reached the threshold: the cloud,
+    then in |211> along the common axis, keeps being absorbed until ``Gamma_211 = 0``, at fixed ``M + M_c``
+    and ``S + M_c/mu`` (eqn:master-Mdot, eqn:master-Sdot with ``m_a = 1``).  ``thr(alpha)``: threshold spin."""
+    from scipy.optimize import brentq
+    M, S = float(sol.M[-1]), float(sol.S[-1])
+    Mc = float(sol.X[-1]) * M
+    Mt, Jz = M + Mc, S + Mc / mu
+    if float(thr(mu * M)) * M * M <= S:                    # already on (or above) the threshold
+        return Mc / M, S / (M * M)
+    Mf = brentq(lambda m: float(thr(mu * m)) * m * m + (Mt - m) / mu - Jz, M, Mt, xtol=1e-15, rtol=1e-15)
+    return (Mt - Mf) / Mf, float(thr(mu * Mf))
 
 
 def tilt_growth(d, lo=0.004, hi=0.15):
@@ -643,7 +680,7 @@ def gates(D, thr, args, regions, robust=None):
 
     # ---- D. published figure -----------------------------------------------------------------
     paper = args.convention == "paper"          # the runs of the paper; "printed": the rounded (q, a) of Table 1
-    ttol = 0.05 if args.fast else 0.02          # the coarse output grid of --fast limits the time interpolation
+    ttol = 0.05 if args.fast else TOL["time"]   # the coarse output grid of --fast limits the time interpolation
     other = []                                  # found [published], for the landmarks that depend on the orbit
 
     def landmark(label, value, target, atol=0.0, rtol=0.0, note="", fmt="{:.6g}"):
@@ -653,18 +690,25 @@ def gates(D, thr, args, regions, robust=None):
             return ck.num(label, value, target, atol=atol, rtol=rtol, note=note)
         other.append(f"{label}: {fmt.format(value)} [{fmt.format(target)}]")
 
-    # (i) quantities that do not depend on the orbit, or only weakly
+    # (i) the alignment run, and the background (which does not depend on the orbit of the runs)
     for n in (AL,):
         d, P = D[n], PAPER[n]
         sol, T = d["sol"], d["T"]
         tX = runs.crossing(sol.t / T, sol.X, P["X_level"])
-        tc = runs.crossing(sol.t / T, sol.cos_beta_mean, P["c_level"])
-        ck.true(f"{n}: published times at which X = {P['X_level']} and <cos beta> = {P['c_level']} "
-                "[time unit T_abs,0 = 1/|Gamma_210|, Leaver]",
-                abs(tX / P["t_X"] - 1) < ttol and abs(tc / P["t_c"] - 1) < ttol, kind="NUM ",
-                note=f"ours/published - 1 = {tX / P['t_X'] - 1:+.4f}, {tc / P['t_c'] - 1:+.4f}")
+        tc = runs.crossing(sol.t / T, sol.cos_beta, P["c_level"])      # instantaneous, as the published line
+        if paper:
+            ck.true(f"{n}: published times at which X = {P['X_level']} and cos(beta) = {P['c_level']} "
+                    "[time unit T_abs,0 = 1/|Gamma_210|, Leaver]",
+                    abs(tX / P["t_X"] - 1) < ttol and abs(tc / P["t_c"] - 1) < ttol, kind="NUM ",
+                    note=f"ours/published - 1 = {tX / P['t_X'] - 1:+.1e}, {tc / P['t_c'] - 1:+.1e}")
+        else:
+            other += [f"{n}, t(X = {P['X_level']}): {tX:.4f} [{P['t_X']:.4f}]",
+                      f"{n}, t(cos beta = {P['c_level']}): {tc:.4f} [{P['t_c']:.4f}]"]
     f = runs.final_state(D[AL]["sol"])
-    ck.num(f"{AL}: published endpoint X_f (master and star)", f["X_f"], PAPER[AL]["master_end"]["X"], atol=2e-5, rtol=0)
+    Xr, ar = relaxed_endpoint(D[AL]["sol"], thr, D[AL]["model"].alpha0)
+    landmark(f"{AL}: published endpoint X_f = X of the run once relaxed onto the threshold (the run stops at alignment, "
+             f"atilde {D[AL]['gap'][-1]:.1e} below it, with X = {f['X_f']:.7f})", Xr, PAPER[AL]["master_end"]["X"],
+             atol=TOL["end"] * loose)
     Bd = PRINTED["boundary"]
     for sign, key in ((+1, "upper_X_at_cos0"), (-1, "lower_X_at_cos_m1")):
         xb, cb = regions["boundary"][sign]
@@ -695,19 +739,19 @@ def gates(D, thr, args, regions, robust=None):
     q_rec, a_rec = runs.orbit(F2, "paper")
     mine = {EX: D[EX]["star"]["cos_beta"], F1: D[F1]["star"]["X"], F2: D[F2]["star"]["atilde"]}
     theirs = {EX: PAPER[EX]["star"]["cos_beta"], F1: PAPER[F1]["star"]["X"], F2: PAPER[F2]["star"]["atilde"]}
-    tols = {EX: 2e-3, F1: 1.5e-5, F2: 1.5e-4}
+    tols = {EX: TOL["star"], F1: TOL["star"], F2: TOL["star"]}
     names = {EX: "cos(beta_f) of the exhaustion star", F1: "X_f of the flip #1 star", F2: "atilde_f of the flip #2 star"}
     if paper:
         ck.true(f"published stars (functions of L_* only) reproduced with the orbit of the recipe (q = {q_run:.6f}, "
                 f"a/M_0 = {a_run:.2f})", all(abs(mine[n] - theirs[n]) < tols[n] for n in mine), kind="NUM ",
-                note=", ".join(f"{names[n]} {mine[n]:.6g} [{theirs[n]:.6g}]" for n in mine) + " [published]")
+                note=", ".join(f"{names[n]} {mine[n]:.8g} [{theirs[n]:.8g}]" for n in mine) + " [published]")
     else:
         other += [f"{names[n]}: {mine[n]:.6g} [{theirs[n]:.6g}]" for n in mine]
     endX = {n: (D[n]["redx"]["X"][-1], PAPER[n]["reduced_end_X"]) for n in FLIPS}
     if paper:
         ck.true("published end of the dashed curves of the flip runs (J + L_* branch) reproduced with the orbit of the "
-                "recipe", all(abs(a - b) < 6e-6 for a, b in endX.values()), kind="NUM ",
-                note=", ".join(f"X = {a:.6f} [{b:.6f}]" for a, b in endX.values()))
+                "recipe", all(abs(a - b) < TOL["star"] for a, b in endX.values()), kind="NUM ",
+                note=", ".join(f"X = {a:.9f} [{b:.9f}]" for a, b in endX.values()))
     else:
         other += [f"end of the dashed curve of {runs.RUNS[n]['label']}, X: {a:.6f} [{b:.6f}]" for n, (a, b) in endX.items()]
     if not args.fast:
@@ -727,37 +771,49 @@ def gates(D, thr, args, regions, robust=None):
     f1, f2, fe = (runs.final_state(D[n]["sol"]) for n in (F1, F2, EX))
     d, P = D[EX], PAPER[EX]
     tX = runs.crossing(d["sol"].t / d["T"], d["sol"].X, P["X_level"])
-    tc = runs.crossing(d["sol"].t / d["T"], d["sol"].cos_beta_mean, P["c_level"])
+    tc = runs.crossing(d["sol"].t / d["T"], d["sol"].cos_beta, P["c_level"])      # instantaneous, as the published line
     if paper:
-        ck.true(f"{EX}: published time at which X = {P['X_level']}", abs(tX / P["t_X"] - 1) < ttol, kind="NUM ",
-                note=f"ours/published - 1 = {tX / P['t_X'] - 1:+.4f}")
-        # the obliquity of this run is the one landmark of the figure that is not reproduced to the accuracy of the
-        # read-off: it is gated in section B on the verified value (two formulations, two tolerances, conservation
-        # of J) and compared here with the published one
+        ck.true(f"{EX}: published times at which X = {P['X_level']} and cos(beta) = {P['c_level']}",
+                abs(tX / P["t_X"] - 1) < ttol and abs(tc / P["t_c"] - 1) < ttol, kind="NUM ",
+                note=f"ours/published - 1 = {tX / P['t_X'] - 1:+.1e}, {tc / P['t_c'] - 1:+.1e}")
+        ck.val(f"{EX}: cos(beta_f) of the run, as quoted in Table 1", fe["cos_beta_f"],
+               PRINTED["table_cos_beta_f_exhaustion"])
+        # this endpoint is gated in section B through independent routes (two formulations, two tolerances,
+        # conservation of J); the note records why it is far from the star, and how sensitive it is
         Vx = D[EX]["variants"]
         fg = runs.final_state(Vx["no-geodetic"])["cos_beta_f"]
         geo = runs.initial_columns(EX, q_run, a_run)["geodetic_ratio"]
-        ck.note("Fig. 5, master curve of the exhaustion run (orange) in the right panels",
-                f"published endpoint cos(beta_f) = {P['master_end']['cos_beta']:.4f} (Table 1: "
-                f"{PRINTED['table_cos_beta_f_exhaustion']}), found "
-                f"{fe['cos_beta_f']:.4f} (verified in two formulations of the master equations, at two tolerances and "
-                f"against the conservation of J); <cos beta> = {P['c_level']} is reached at t = {tc:.4f} T_abs,0 "
-                f"[published {P['t_c']:.4f}], while X(t) and the star agree with the published figure. This endpoint is "
-                f"fragile: gamma_dS S_0 T_lt,0 = {geo:.3f}, i.e. the geodetic precession of the orbit about the BH spin is "
-                "nearly as fast as the Lense-Thirring precession of the cloud, and the distance of the run from the "
-                f"single-state reduction (star at {D[EX]['star']['cos_beta']:.4f}; with gamma_dS = 0 the run ends at "
-                f"{fg:.4f}) depends on sub-per-cent details of the orbit and of the hyperfine splitting; the published "
-                "curve corresponds, like the printed (q, a) of Table 1, to a slightly larger splitting E_211 - E_210")
+        ck.note("Fig. 5, exhaustion run (orange): distance of the master curve from the single-state reduction",
+                f"the run ends at cos(beta_f) = {fe['cos_beta_f']:.4f} [published {P['master_end']['cos_beta']:.4f}], the "
+                f"single-state reduction (star) at {D[EX]['star']['cos_beta']:.4f}. This endpoint is fragile: gamma_dS S_0 "
+                f"T_lt,0 = {geo:.3f}, i.e. the geodetic precession of the orbit about the BH spin is nearly as fast as the "
+                f"Lense-Thirring precession of the cloud (with gamma_dS = 0 the run ends at {fg:.4f}, next to the star), "
+                "and the distance from the reduction depends on sub-per-cent details of the orbit and of the hyperfine "
+                "splitting (figures/table1_runs.py --scan: d cos(beta_f)/d ln a ~ 2.5)")
     else:
         other += [f"{EX}, t(X = {P['X_level']}): {tX:.4f} [{P['t_X']:.4f}]",
-                  f"{EX}, t(<cos beta> = {P['c_level']}): {tc:.4f} [{P['t_c']:.4f}]",
-                  f"{EX}, cos(beta_f): {fe['cos_beta_f']:.4f} [{P['master_end']['cos_beta']:.4f}]"]
-    landmark(f"{F1}: published master endpoint X_f", f1["X_f"], PAPER[F1]["master_end"]["X"], atol=2.5e-5)
-    landmark(f"{F2}: published final spin atilde_f", f2["atilde_f"], PAPER[F2]["master_end"]["atilde"], atol=1.5e-4)
+                  f"{EX}, t(cos beta = {P['c_level']}): {tc:.4f} [{P['t_c']:.4f}]"]
+    landmark(f"{EX}: published master endpoint cos(beta_f)", fe["cos_beta_f"], PAPER[EX]["master_end"]["cos_beta"],
+             atol=TOL["end"] * loose)
+    landmark(f"{EX}: published final spin atilde_f", fe["atilde_f"], PAPER[EX]["master_end"]["atilde"],
+             atol=TOL["end"] * loose)
+    Xr, ar = relaxed_endpoint(D[F1]["sol"], thr, D[F1]["model"].alpha0)
+    stop = (f"the run stops at alignment, atilde {D[F1]['gap'][-1]:.1e} below the threshold, with X = {f1['X_f']:.7f}, "
+            f"atilde = {f1['atilde_f']:.6f}; the published run continues to 100 T_abs,0")
+    landmark(f"{F1}: published master endpoint X_f = X of the run once relaxed onto the threshold", Xr,
+             PAPER[F1]["master_end"]["X"], atol=TOL["end"] * loose, note=stop)
+    landmark(f"{F1}: published final spin atilde_f = threshold spin of the relaxed run", ar,
+             PAPER[F1]["master_end"]["atilde"], atol=TOL["end"] * loose)
+    landmark(f"{F2}: published final spin atilde_f", f2["atilde_f"], PAPER[F2]["master_end"]["atilde"],
+             atol=TOL["end"] * loose)
     for n in FLIPS:
-        landmark(f"{n}: published flip time (sign change of <cos beta>) [T_abs,0]", tflip[n], PAPER[n]["t_flip"], rtol=0.02)
-        landmark(f"{n}: published minimum of atilde along the trajectory", float(D[n]["sol"].atilde.min()),
-                 PAPER[n]["atilde_min"], atol=3e-4)
+        landmark(f"{n}: published flip time (sign change of the plotted cos beta) [T_abs,0]", tflip[n],
+                 PAPER[n]["t_flip"], atol=0.3 if args.fast else TOL["t_flip"],
+                 note=f"difference {tflip[n] - PAPER[n]['t_flip']:+.4f} T_abs,0 = {tflip[n] / PAPER[n]['t_flip'] - 1:+.2%}; "
+                      "output step of this run 0.02, of the published one "
+                      f"{PAPER[n]['t_flip'] * 8.06e-4:.4f} T_abs,0")
+        landmark(f"{n}: published minimum of atilde along the trajectory (reached in the nutation after the flip)",
+                 float(D[n]["sol"].atilde.min()), PAPER[n]["atilde_min"], atol=TOL["atilde_min"] * (10 if args.fast else 1))
     if not paper:
         ck.note("landmarks of the published figure that depend on the orbit, with the rounded (q, a/M_0) = "
                 f"({q_run}, {a_run:.0f}) of Table 1 [published in brackets]",
