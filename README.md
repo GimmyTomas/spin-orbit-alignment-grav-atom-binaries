@@ -4,7 +4,7 @@ Companion code for the paper
 
 > **Spin-Orbit Alignment of Gravitational Atoms in Binaries**
 > Giovanni Maria Tomaselli and Roman R. Rafikov
-> (arXiv: TODO)
+> [arXiv:2611.35084](https://arxiv.org/abs/2611.35084)
 
 The paper studies a superradiant boson cloud around a Kerr black hole (a "gravitational atom") whose binary
 companion moves on an orbit inclined with respect to the BH spin. Under the static (orbit-averaged) part
@@ -107,12 +107,16 @@ integrates the rounded values of the table instead.
 
 ## Citation
 
+If you use this code, please cite the paper ([INSPIRE record](https://inspirehep.net/literature/3234384)):
+
 ```bibtex
-@article{TomaselliRafikov2026,
+@article{Tomaselli:2026dep,
     author = "Tomaselli, Giovanni Maria and Rafikov, Roman R.",
     title = "{Spin-Orbit Alignment of Gravitational Atoms in Binaries}",
-    eprint = "TODO",
+    eprint = "2611.35084",
     archivePrefix = "arXiv",
+    primaryClass = "gr-qc",
+    month = "11",
     year = "2026"
 }
 ```
